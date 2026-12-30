@@ -1,0 +1,16 @@
+[package]
+name = "yava-dota"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+eframe = {version="0.31", default-features=false, features=["glow","x11","default_fonts"]}
+tiny_http="0.12"
+serde_json="1"
+image={version="0.25",default-features=false,features=["png"]}
+
+[target.'cfg(not(windows))'.dependencies]
+x11rb="0.13"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys={version="0.59",features=["Win32_UI_Input_KeyboardAndMouse","Win32_UI_WindowsAndMessaging"]}
