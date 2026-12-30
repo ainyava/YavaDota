@@ -1,76 +1,18 @@
 use serde_json::{Value as V, json};
 use std::{
-    env,
     io::Write,
     process::{Command, Stdio},
-    sync::mpsc::Sender,
 };
-#[cfg(not(windows))]
-use x11rb::{connection::Connection, protocol::xproto::*};
 pub enum Msg {
     State(V),
+    Build(u64, Result<Vec<String>, String>),
     Key(u32),
     Error(String),
     Meta(Result<(V, String), String>),
-    Answer(Result<String, String>),
+    Answer(u64, Result<String, String>),
     Speech(Result<String, String>),
 }
-pub fn listen(tx: Sender<Msg>) {
-    let server = match tiny_http::Server::http("127.0.0.1:38765") {
-        Ok(s) => s,
-        Err(e) => {
-            let _ = tx.send(Msg::Error(e.to_string()));
-            return;
-        }
-    };
-    for mut r in server.incoming_requests() {
-        let code = if r.method() == &tiny_http::Method::Post
-            && r.body_length().is_some_and(|n| n <= 262144)
-            && let Ok(v) = serde_json::from_reader::<_, V>(r.as_reader())
-            && v["map"].is_object()
-        {
-            let _ = tx.send(Msg::State(v));
-            200
-        } else {
-            400
-        };
-        let _ = r.respond(tiny_http::Response::empty(code));
-    }
-}
-#[cfg(not(windows))]
-pub fn keys(tx: &Sender<Msg>) -> Result<(), Box<dyn std::error::Error>> {
-    let (c, i) = x11rb::connect(None)?;
-    let s = c.setup();
-    let m = c
-        .get_keyboard_mapping(s.min_keycode, s.max_keycode - s.min_keycode + 1)?
-        .reply()?;
-    let mut codes = vec![];
-    for (n, row) in m.keysyms.chunks(m.keysyms_per_keycode as usize).enumerate() {
-        if (0xffc5..=0xffc7).contains(&row[0]) {
-            let k = s.min_keycode + n as u8;
-            for mask in [0u16, 2, 16, 18] {
-                c.grab_key(
-                    false,
-                    s.roots[i].root,
-                    mask.into(),
-                    k,
-                    GrabMode::ASYNC,
-                    GrabMode::ASYNC,
-                )?
-                .check()?;
-            }
-            codes.push((k, row[0] - 0xffc5));
-        }
-    }
-    loop {
-        if let x11rb::protocol::Event::KeyPress(e) = c.wait_for_event()?
-            && let Some((_, key)) = codes.iter().find(|x| x.0 == e.detail)
-        {
-            tx.send(Msg::Key(*key))?;
-        }
-    }
-}
-fn run(c: &mut Command) -> Result<String, String> {
+pub fn run(c: &mut Command) -> Result<String, String> {
     let out = c
         .output()
         .map_err(|e| format!("{:?} {e}", c.get_program()))?;
@@ -97,12 +39,20 @@ pub fn meta() -> Result<(V, String), String> {
         .unwrap_or("unknown".into());
     Ok((heroes, patch))
 }
-pub fn ask(context: String, q: String, speak: bool) -> Result<String, String> {
-    let base = env::var("YAVA_BASE").map_err(|_| "Set YAVA_BASE and YAVA_MODEL")?;
-    let model = env::var("YAVA_MODEL").map_err(|_| "Set YAVA_MODEL")?;
+pub fn ask(context: String, q: String, settings: super::Settings) -> Result<String, String> {
+    let base = settings.base;
+    let model = settings.model;
+    if !base.starts_with("https://") && !base.starts_with("http://") {
+        return Err("Use an HTTP(S) endpoint".into());
+    }
+    if model.trim().is_empty() {
+        return Err("Choose a model in Settings".into());
+    }
     let body = json!({"model":model,"messages":[{"role":"system","content":"Coach Dota 2 in 60 words. Give a choice, timing and tradeoff. Never assume hidden information or invent patch changes."},{"role":"user","content":format!("{context}\n{q}")}]});
     let mut c = Command::new("curl");
     c.args([
+        "-q",
+        "--globoff",
         "-sS",
         "-m",
         "60",
@@ -114,7 +64,8 @@ pub fn ask(context: String, q: String, speak: bool) -> Result<String, String> {
         &format!("{}/chat/completions", base.trim_end_matches('/')),
     ]);
     let mut config = format!("data-binary = {}\n", json!(body.to_string()));
-    if let Ok(key) = env::var("YAVA_KEY") {
+    let key = settings.key;
+    if !key.is_empty() {
         if key.chars().any(char::is_control) {
             return Err("Invalid API key".into());
         }
@@ -140,9 +91,9 @@ pub fn ask(context: String, q: String, speak: bool) -> Result<String, String> {
         .as_str()
         .ok_or_else(|| format!("API error {}", v["error"]["message"]))?
         .to_owned();
-    if speak
+    if settings.speak
         && Command::new("espeak-ng")
-            .arg("--stdin")
+            .args(["-v", &settings.voice, "--stdin"])
             .stdin(Stdio::piped())
             .spawn()
             .and_then(|mut p| {
@@ -155,85 +106,35 @@ pub fn ask(context: String, q: String, speak: bool) -> Result<String, String> {
     }
     Ok(a)
 }
-pub fn record() -> Result<String, String> {
-    let model = env::var("YAVA_WHISPER").map_err(|_| "Set YAVA_WHISPER to a whisper.cpp model")?;
-    #[cfg(windows)]
-    let (backend, device) = (
-        "dshow",
-        format!(
-            "audio={}",
-            env::var("YAVA_MIC").map_err(|_| "Set YAVA_MIC to your DirectShow microphone name")?
-        ),
-    );
-    #[cfg(not(windows))]
-    let (backend, device) = ("pulse", String::from("default"));
-    let audio = Command::new("ffmpeg")
-        .args([
-            "-loglevel",
-            "error",
-            "-f",
-            backend,
-            "-i",
-            &device,
-            "-t",
-            "5",
-            "-ar",
-            "16000",
-            "-ac",
-            "1",
-            "-f",
-            "wav",
-            "-",
-        ])
-        .output()
-        .map_err(|e| e.to_string())?;
-    if !audio.status.success() {
-        return Err("Microphone failed".into());
-    }
-    let mut p = Command::new("whisper-cli")
-        .args(["-m", &model, "-nt", "-np", "-f", "-"])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .spawn()
-        .map_err(|e| e.to_string())?;
-    p.stdin
-        .take()
-        .unwrap()
-        .write_all(&audio.stdout)
-        .map_err(|e| e.to_string())?;
-    let o = p.wait_with_output().map_err(|e| e.to_string())?;
-    if !o.status.success() {
-        return Err("Transcription failed".into());
-    }
-    Ok(String::from_utf8_lossy(&o.stdout).trim().to_string())
-}
 
-#[cfg(windows)]
-pub fn keys(tx: &Sender<Msg>) -> Result<(), Box<dyn std::error::Error>> {
-    use windows_sys::Win32::UI::{
-        Input::KeyboardAndMouse::{MOD_NOREPEAT, RegisterHotKey, VK_F8},
-        WindowsAndMessaging::{GetMessageW, MSG, WM_HOTKEY},
+#[test]
+fn provider_receives_context() {
+    let server = tiny_http::Server::http("127.0.0.1:0").unwrap();
+    let cfg = crate::Settings {
+        base: format!("http://{}/v1", server.server_addr()),
+        model: "local-test".into(),
+        key: "test-key".into(),
+        ..Default::default()
     };
-    let hwnd = std::ptr::null_mut();
-    // Thread-owned registrations are released when this worker exits.
-    for id in 0..3 {
-        if unsafe { RegisterHotKey(hwnd, id, MOD_NOREPEAT, VK_F8 as u32 + id as u32) } == 0 {
-            return Err(format!(
-                "F{} unavailable: {}",
-                8 + id,
-                std::io::Error::last_os_error()
-            )
-            .into());
-        }
-    }
-    // MSG is plain Win32 data. GetMessageW writes it on this thread.
-    let mut msg: MSG = unsafe { std::mem::zeroed() };
-    loop {
-        match unsafe { GetMessageW(&mut msg, hwnd, 0, 0) } {
-            -1 => return Err(std::io::Error::last_os_error().into()),
-            0 => return Ok(()),
-            _ if msg.message == WM_HOTKEY => tx.send(Msg::Key(msg.wParam as u32))?,
-            _ => {}
-        }
-    }
+    let mock = std::thread::spawn(move || {
+        let mut req = server
+            .recv_timeout(std::time::Duration::from_secs(5))
+            .unwrap()
+            .unwrap();
+        assert_eq!(req.url(), "/v1/chat/completions");
+        assert!(
+            req.headers()
+                .iter()
+                .any(|h| h.field.equiv("Authorization") && h.value.as_str() == "Bearer test-key")
+        );
+        let body: V = serde_json::from_reader(req.as_reader()).unwrap();
+        assert_eq!(body["messages"][1]["content"], "Axe · 123 gold\nWhat next?");
+        req.respond(tiny_http::Response::from_string(
+            r#"{"choices":[{"message":{"content":"Stack now"}}]}"#,
+        ))
+        .unwrap();
+    });
+    let reply = ask("Axe · 123 gold".into(), "What next?".into(), cfg);
+    mock.join().unwrap();
+    assert_eq!(reply.unwrap(), "Stack now");
 }

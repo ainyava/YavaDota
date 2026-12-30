@@ -1,3 +1,14 @@
+mod builds;
+mod draft;
+mod gsi;
+mod hotkeys;
+mod live;
+mod panels;
+mod settings;
+mod speech;
+use draft::RULES;
+use gsi::{inventory, status};
+use settings::Settings;
 mod io;
 use eframe::egui::{self as eg, Color32 as C, RichText as R, ViewportCommand as Cmd};
 use io::Msg;
@@ -9,64 +20,6 @@ use std::{
 };
 const M: C = C::from_rgb(89, 230, 190);
 const GOLD: C = C::from_rgb(255, 191, 110);
-const RULES: [(&str, &str, &str, &str, &str); 8] = [
-    (
-        "Illusions",
-        "Phantom Lancer, Naga Siren, Terrorblade",
-        "Earthshaker / Axe",
-        "Mjollnir",
-        "Cast Static Charge on the frontliner before the swarm commits. Avoid single-target bursts until the real hero is identified.",
-    ),
-    (
-        "Healing",
-        "Huskar, Alchemist, Morphling",
-        "Ancient Apparition / Axe",
-        "Spirit Vessel",
-        "Apply on the focus target after a dispel. A ranged core can consider Eye of Skadi instead.",
-    ),
-    (
-        "Evasion",
-        "Phantom Assassin, Windranger",
-        "Lina / Lion",
-        "Monkey King Bar",
-        "Buy on a right-click core when misses cost kills. Early magic damage can delay this purchase.",
-    ),
-    (
-        "Invisibility",
-        "Riki, Bounty Hunter, Clinkz",
-        "Slardar / Zeus",
-        "Dust of Appearance",
-        "Carry detection before leaving lane. Place sentries around objectives and fight inside their coverage.",
-    ),
-    (
-        "Magic burst",
-        "Lina, Zeus, Leshrac",
-        "Anti-Mage / Pugna",
-        "Pipe of Insight",
-        "Coordinate one team barrier before the first volley. Consider BKB on a core that needs uninterrupted attacks.",
-    ),
-    (
-        "Mobile cores",
-        "Storm Spirit, Puck, Ember Spirit",
-        "Disruptor / Silencer",
-        "Orchid Malevolence",
-        "Aim for a timing before defensive dispels. Chain silence with allied control instead of stacking both.",
-    ),
-    (
-        "Physical dive",
-        "Ursa, Sven, Lifestealer",
-        "Winter Wyvern / Vengeful Spirit",
-        "Force Staff",
-        "Keep distance from the first jump and push an ally to safety. Ghost Scepter can protect a support.",
-    ),
-    (
-        "Passives",
-        "Bristleback, Spectre, Timbersaw",
-        "Viper / Hoodwink",
-        "Silver Edge",
-        "Check whether the relevant passive can be broken. Coordinate damage during the break window.",
-    ),
-];
 struct App {
     tx: Sender<Msg>,
     rx: Receiver<Msg>,
@@ -82,7 +35,14 @@ struct App {
     q: String,
     a: String,
     busy: bool,
-    speak: bool,
+    epoch: u64,
+    next_tip: i64,
+    answer_time: Option<Instant>,
+    settings: Settings,
+    game: live::Live,
+    plan: panels::Plan,
+    saved: String,
+    selected: bool,
     shot: Option<String>,
 }
 fn spawn(tx: Sender<Msg>, f: impl FnOnce() -> Msg + Send + 'static) {
@@ -97,29 +57,14 @@ fn stats(h: &V) -> (f64, u64) {
         n,
     )
 }
-fn status(v: &V) -> String {
-    let t = v["map"]["clock_time"].as_i64().unwrap_or_default();
-    let hero = v["hero"]["name"]
-        .as_str()
-        .unwrap_or("Draft")
-        .trim_start_matches("npc_dota_hero_")
-        .replace('_', " ");
-    format!(
-        "{}   {}{}:{:02}",
-        hero.to_uppercase(),
-        if t < 0 { "-" } else { "" },
-        t.abs() / 60,
-        t.abs() % 60
-    )
-}
 impl App {
     fn new() -> Self {
         let (tx, rx) = channel();
         let s = tx.clone();
-        thread::spawn(move || io::listen(s));
+        thread::spawn(move || gsi::listen(s));
         let s = tx.clone();
         thread::spawn(move || {
-            if let Err(e) = io::keys(&s) {
+            if let Err(e) = hotkeys::keys(&s) {
                 let _ = s.send(Msg::Error(e.to_string()));
             }
         });
@@ -131,7 +76,13 @@ impl App {
             last: None,
             err: String::new(),
             mode: 0,
-            tab: if shot.as_deref() == Some("meta") {
+            tab: if shot.as_deref() == Some("live") {
+                4
+            } else if shot.as_deref() == Some("items") {
+                1
+            } else if shot.as_deref() == Some("settings") {
+                5
+            } else if shot.as_deref() == Some("meta") {
                 2
             } else {
                 0
@@ -143,7 +94,17 @@ impl App {
             q: String::new(),
             a: String::new(),
             busy: false,
-            speak: false,
+            epoch: 0,
+            next_tip: 0,
+            answer_time: None,
+            settings: Settings::load(),
+            game: live::Live::default(),
+            plan: panels::Plan {
+                follow: true,
+                ..Default::default()
+            },
+            saved: String::new(),
+            selected: false,
             shot,
         }
     }
@@ -158,7 +119,7 @@ impl App {
         } else {
             "GSI   /   WAITING".into()
         };
-        let (name, examples, picks, item, tip) = RULES[self.rule];
+        let (name, _, _, item, _) = RULES[self.rule];
         u.horizontal(|u| {
             if u.label(R::new("YAVA").strong().size(23.).color(M))
                 .interact(eg::Sense::drag())
@@ -178,14 +139,38 @@ impl App {
                 );
             });
         });
+        let alerts = if live {
+            self.game.alerts(&self.settings)
+        } else {
+            vec![]
+        };
+        if !alerts.is_empty() {
+            eg::Frame::new()
+                .fill(C::from_rgb(66, 48, 30))
+                .inner_margin(5)
+                .show(u, |u| {
+                    u.colored_label(GOLD, alerts.join("   •   "));
+                });
+        }
         if self.mode == 1 {
-            u.label(format!("{name}    /    {item}      •      F8 menu"));
+            if live && self.answer_time.is_some_and(|t| t.elapsed().as_secs() < 30) {
+                u.label(self.a.chars().take(185).collect::<String>());
+            } else if self.selected {
+                u.label(format!("{name}    /    {item}      •      F8 menu"));
+            } else if live {
+                u.label(self.game.farm(&self.settings));
+            } else {
+                u.label("F8   Open coach");
+            }
             return;
         }
         u.add_space(9.);
         u.horizontal(|u| {
-            for (i, t) in ["Draft", "Items", "Meta", "Coach"].iter().enumerate() {
-                if u.add_sized([108., 32.], eg::Button::new(*t).selected(self.tab == i))
+            for (i, t) in ["Draft", "Items", "Meta", "Coach", "Live", "Settings"]
+                .iter()
+                .enumerate()
+            {
+                if u.add_sized([69., 32.], eg::Button::new(*t).selected(self.tab == i))
                     .clicked()
                 {
                     self.tab = i
@@ -196,110 +181,19 @@ impl App {
         if !self.err.is_empty() {
             u.colored_label(GOLD, &self.err);
         }
-        eg::ScrollArea::vertical().max_height(380.).show(u, |u| {
-            u.set_min_width(452.);
-            match self.tab {
-                0 | 1 => {
-                    u.label(R::new("ENEMY THREAT    /    SELECT ONE").monospace().color(M));
-                    u.add_space(5.);
-                    eg::Grid::new("choices").spacing([8., 6.]).show(u, |u| {
-                        for (i, r) in RULES.iter().enumerate() {
-                            if u.add_sized([221., 28.], eg::Button::new(r.0).selected(i == self.rule)).clicked() {
-                                self.rule = i;
-                            }
-                            if i % 2 == 1 {
-                                u.end_row()
-                            }
-                        }
-                    });
-                    u.add_space(10.);
-                    u.label(R::new(format!("Watch for   •   {examples}")).weak());
-                    u.add_space(7.);
-                    u.separator();
-                    u.add_space(7.);
-                    let (title, main, other) = if self.tab == 0 {
-                        ("COUNTER PICKS", picks, item)
-                    } else {
-                        ("COUNTER ITEM", item, picks)
-                    };
-                    u.colored_label(M, title);
-                    u.label(R::new(main).size(23.).strong());
-                    u.colored_label(GOLD, other);
-                    u.label(tip);
-                    if self.tab == 1 && live {
-                        u.label(inventory(&self.state));
-                    }
+        eg::ScrollArea::vertical()
+            .id_salt(self.tab)
+            .max_height((u.available_height() - 32.).max(150.))
+            .show(u, |u| {
+                u.set_min_width(452.);
+                match self.tab {
+                    4 => self.live_panel(u, live),
+                    5 => self.settings.ui(u, &mut self.saved),
+                    0 | 1 => self.threats(u, live),
+                    2 => self.meta_panel(u),
+                    _ => self.coach_panel(u, live),
                 }
-                2 => {
-                    u.horizontal(|u| {
-                        if u.button("Refresh stats").clicked() {
-                            self.refresh()
-                        }
-                        u.label(format!("Valve patch   {}", self.patch));
-                    });
-                    u.label("OpenDota  /  Rolling pubs across patches · 10k+ picks");
-                    u.add(
-                        eg::TextEdit::singleline(&mut self.filter)
-                            .hint_text("Filter by hero or role")
-                            .desired_width(435.),
-                    );
-                    u.separator();
-                    for h in &self.heroes {
-                        let n = h["localized_name"].as_str().unwrap_or("?");
-                        if !format!("{n} {}", h["roles"]).to_lowercase().contains(&self.filter.to_lowercase()) {
-                            continue;
-                        }
-                        let (w, p) = stats(h);
-                        u.horizontal(|u| {
-                            u.add_sized([162., 24.], eg::Label::new(n));
-                            u.add(
-                                eg::ProgressBar::new(((w as f32 - 40.) / 20.).clamp(0., 1.))
-                                    .desired_width(106.)
-                                    .fill(M),
-                            );
-                            u.colored_label(M, format!("{w:.1}%"));
-                            u.label(format!("{}k picks", p / 1000));
-                        });
-                    }
-                }
-                _ => {
-                    u.colored_label(M, format!("MATCH QUESTION    /    {name}"));
-                    u.label("Send shares your text, active hero, clock, inventory and selected threat with your configured provider.");
-                    u.add(
-                        eg::TextEdit::multiline(&mut self.q)
-                            .desired_width(437.)
-                            .desired_rows(3)
-                            .hint_text("What should I buy next as a position 4?"),
-                    );
-                    u.add_enabled_ui(!self.busy, |u| {
-                        u.horizontal(|u| {
-                            if u.button("Record 5s").clicked() {
-                                self.busy = true;
-                                self.a = "Listening…".into();
-                                spawn(self.tx.clone(), || Msg::Speech(io::record()))
-                            }
-                            if u.add_enabled(!self.q.trim().is_empty(), eg::Button::new("Send")).clicked() {
-                                let context = format!(
-                                    "Threat: {name}. {}",
-                                    if live {
-                                        format!("{label} {}", inventory(&self.state))
-                                    } else {
-                                        "No live game".into()
-                                    }
-                                );
-                                let (q, s) = (self.q.clone(), self.speak);
-                                self.busy = true;
-                                self.a = "Thinking…".into();
-                                spawn(self.tx.clone(), move || Msg::Answer(io::ask(context, q, s)))
-                            }
-                            u.checkbox(&mut self.speak, "Speak answer");
-                        });
-                    });
-                    u.separator();
-                    u.label(&self.a);
-                }
-            }
-        });
+            });
         u.with_layout(eg::Layout::bottom_up(eg::Align::LEFT), |u| {
             u.label(
                 R::new("F8  Menu / HUD      F9  Hide / show      F10  Quit")
@@ -309,17 +203,6 @@ impl App {
         });
     }
 }
-fn inventory(v: &V) -> String {
-    v["items"]
-        .as_object()
-        .into_iter()
-        .flat_map(|m| m.values())
-        .filter_map(|x| x["name"].as_str())
-        .filter(|x| *x != "empty")
-        .map(|x| x.trim_start_matches("item_"))
-        .collect::<Vec<_>>()
-        .join(", ")
-}
 impl eframe::App for App {
     fn clear_color(&self, _: &eg::Visuals) -> [f32; 4] {
         [0.; 4]
@@ -328,7 +211,39 @@ impl eframe::App for App {
         c.request_repaint_after(Duration::from_millis(80));
         while let Ok(m) = self.rx.try_recv() {
             match m {
+                Msg::Build(id, result) => {
+                    if id == self.plan.loaded {
+                        match result {
+                            Ok(lines) => {
+                                self.plan.items = lines;
+                                self.plan.note = "OpenDota · purchase counts by phase".into()
+                            }
+                            Err(e) => self.plan.note = e,
+                        }
+                    }
+                }
                 Msg::State(v) => {
+                    if self.game.update(&v) {
+                        self.plan = panels::Plan {
+                            follow: true,
+                            ..Default::default()
+                        };
+                        self.epoch += 1;
+                        self.next_tip = 0;
+                        self.settings.auto = false;
+                        self.answer_time = None;
+                        self.selected = false;
+                        self.a.clear();
+                        self.q.clear()
+                    }
+                    if self.plan.follow {
+                        let n = builds::hero(v["hero"]["name"].as_str().unwrap_or(""));
+                        if !n.is_empty() && n != self.plan.hero {
+                            self.plan.hero = n.into();
+                            self.plan.items.clear();
+                            self.plan.loaded = 0
+                        }
+                    }
                     self.state = v;
                     self.last = Some(Instant::now())
                 }
@@ -348,7 +263,7 @@ impl eframe::App for App {
                     c.send_viewport_cmd(Cmd::MousePassthrough(self.mode != 0));
                     c.send_viewport_cmd(Cmd::InnerSize(eg::vec2(
                         496.,
-                        if self.mode == 0 { 558. } else { 96. },
+                        if self.mode == 0 { 558. } else { 196. },
                     )));
                     if self.mode == 0 {
                         c.send_viewport_cmd(Cmd::Focus)
@@ -362,8 +277,15 @@ impl eframe::App for App {
                         .sort_by(|a, b| stats(b).0.total_cmp(&stats(a).0))
                 }
                 Msg::Meta(Err(e)) => self.patch = e,
-                Msg::Answer(a) => {
+                Msg::Answer(epoch, a) => {
                     self.busy = false;
+                    if epoch != self.epoch {
+                        continue;
+                    }
+                    if a.is_err() {
+                        self.settings.auto = false
+                    }
+                    self.answer_time = Some(Instant::now());
                     self.a = a.unwrap_or_else(|e| e)
                 }
                 Msg::Speech(r) => {
@@ -381,6 +303,27 @@ impl eframe::App for App {
         if self.mode == 2 {
             return;
         }
+        if self.settings.auto
+            && !self.busy
+            && self.last.is_some_and(|t| t.elapsed().as_secs() < 15)
+            && self.state["map"]["paused"] != true
+            && self.state["map"]["game_state"] == "DOTA_GAMERULES_STATE_GAME_IN_PROGRESS"
+            && let Some(t) = self.game.clock.filter(|t| *t >= self.next_tip)
+        {
+            self.next_tip = t + 120;
+            self.busy = true;
+            let (cfg, context, epoch) = (self.settings.clone(), self.context(true), self.epoch);
+            spawn(self.tx.clone(), move || {
+                Msg::Answer(
+                    epoch,
+                    io::ask(
+                        context,
+                        "Give one actionable next move in under 25 words.".into(),
+                        cfg,
+                    ),
+                )
+            });
+        }
         if self.tab == 2 && self.patch.is_empty() {
             self.refresh()
         }
@@ -394,7 +337,7 @@ impl eframe::App for App {
             )
             .show(c, |u| self.draw(u));
         if let Some(path) = &self.shot
-            && c.input(|i| i.time) > 1.
+            && c.input(|i| i.time) > 2.
             && (self.tab != 2 || !self.heroes.is_empty())
         {
             c.send_viewport_cmd(Cmd::Screenshot(Default::default()));

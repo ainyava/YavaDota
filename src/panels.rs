@@ -1,0 +1,318 @@
+use super::*;
+use serde_json::json;
+#[derive(Default)]
+pub struct Plan {
+    pub hero: String,
+    pub allies: String,
+    pub enemies: String,
+    pub loaded: u64,
+    pub items: Vec<String>,
+    pub note: String,
+    pub follow: bool,
+}
+impl App {
+    fn teams(&self) -> (String, String) {
+        let combine = |manual: &str, seen: &std::collections::BTreeSet<String>| {
+            let mut names = seen.clone();
+            names.extend(
+                manual
+                    .split(',')
+                    .map(str::trim)
+                    .filter(|n| !n.is_empty())
+                    .map(str::to_owned),
+            );
+            names.into_iter().collect::<Vec<_>>().join(", ")
+        };
+        (
+            combine(&self.plan.allies, &self.game.allies),
+            combine(&self.plan.enemies, &self.game.enemies),
+        )
+    }
+    pub fn build_panel(&mut self, u: &mut eg::Ui) {
+        u.horizontal(|u| {
+            u.colored_label(M, "HERO BUILD");
+            u.checkbox(&mut self.plan.follow, "Follow GSI");
+            u.selectable_value(&mut self.settings.role, "Core".into(), "Core");
+            u.selectable_value(&mut self.settings.role, "Support".into(), "Support");
+        });
+        u.horizontal(|u| {
+            if u.add(
+                eg::TextEdit::singleline(&mut self.plan.hero)
+                    .hint_text("Hero name")
+                    .desired_width(175.),
+            )
+            .changed()
+            {
+                self.plan.follow = false
+            }
+            let list = builds::roster();
+            let query = self.plan.hero.to_lowercase();
+            eg::ComboBox::from_id_salt("heroes")
+                .selected_text("Pick hero")
+                .show_ui(u, |u| {
+                    for (_, n) in &list {
+                        if (self.plan.follow || n.to_lowercase().contains(&query))
+                            && u.selectable_label(false, *n).clicked()
+                        {
+                            self.plan.hero = n.to_string();
+                            self.plan.follow = false
+                        }
+                    }
+                });
+            if let Some((id, _)) = list
+                .iter()
+                .find(|h| h.1.eq_ignore_ascii_case(self.plan.hero.trim()))
+            {
+                let id = *id;
+                if u.button("Refresh").clicked() || self.plan.loaded != id {
+                    self.plan.loaded = id;
+                    self.plan.items.clear();
+                    self.plan.note = "Loading OpenDota…".into();
+                    spawn(self.tx.clone(), move || Msg::Build(id, builds::popular(id)))
+                }
+            } else {
+                self.plan.loaded = 0;
+                self.plan.items.clear();
+                self.plan.note = "Select a hero to load popular purchases.".into()
+            }
+        });
+        u.label(R::new(&self.plan.note).weak());
+        for line in &self.plan.items {
+            u.label(line);
+        }
+        u.separator();
+        u.colored_label(M, "LINEUPS   /   ADD NAMES SEPARATED BY COMMAS");
+        eg::Grid::new("lineups").max_col_width(340.).show(u, |u| {
+            for (label, value) in [
+                ("Allies", &mut self.plan.allies),
+                ("Enemies", &mut self.plan.enemies),
+            ] {
+                u.label(label);
+                u.add(eg::TextEdit::singleline(value).desired_width(340.));
+                u.end_row()
+            }
+        });
+        let (a, e) = self.teams();
+        u.label(format!("Including GSI   •   Allies {a}   /   Enemies {e}"));
+        let tips = builds::advice(&a, &e, &self.settings.role);
+        if tips.is_empty() {
+            u.label("No specific rule matched. Use the threat guide below or ask Coach.");
+        }
+        for tip in tips {
+            u.colored_label(GOLD, tip);
+        }
+        u.separator();
+    }
+    pub fn live_panel(&mut self, u: &mut eg::Ui, live: bool) {
+        u.colored_label(M, "NEXT ROTATION");
+        if live {
+            let p = &self.state["player"];
+            u.label(format!(
+                "Gold {}   /   LH {}   /   KDA {}–{}–{}",
+                p["gold"], p["last_hits"], p["kills"], p["deaths"], p["assists"]
+            ));
+            u.label(format!(
+                "Enemy markers   •   {}",
+                self.game
+                    .visible
+                    .iter()
+                    .cloned()
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ));
+        } else {
+            u.label("Waiting for GSI. Start a match to enable reminders.");
+        }
+        if let Some(t) = self.game.clock.filter(|t| live && *t >= 0) {
+            u.label(format!(
+                "River {}    Bounty {}    Pull ~:{}",
+                live::time((t / 120 + 1) * 120),
+                live::time((t / 180 + 1) * 180),
+                self.settings.pull
+            ));
+            u.horizontal(|u| {
+                if u.button("Roshan killed now").clicked() {
+                    self.game.killed = Some(t);
+                    self.game.deaths += 1;
+                }
+                if u.button("Reset").clicked() {
+                    self.game.killed = None;
+                    self.game.deaths = 0
+                }
+            });
+            if self.game.killed.is_some() {
+                u.add(eg::Slider::new(&mut self.game.deaths, 1..=8).text("Kill number"));
+                if let Some((lo, hi)) = self.game.window() {
+                    u.colored_label(
+                        GOLD,
+                        format!("Estimated window {} – {}", live::time(lo), live::time(hi)),
+                    );
+                }
+            }
+        }
+        u.separator();
+        u.colored_label(M, "FARM ROUTE");
+        u.label(self.game.farm(&self.settings));
+        u.colored_label(M, "STACK PRACTICE");
+        u.label("Check the spawn box with Alt. Draw aggro near the configured second and lead all neutrals outside the box through :00. Adjust for terrain, move speed and ranged attacks.");
+    }
+    pub fn context(&self, live: bool) -> String {
+        let (a, e) = self.teams();
+        let current = if live {
+            live::snapshot(&self.state)
+        } else {
+            V::Null
+        };
+        json!({
+            "live":current,
+            "role":self.settings.role,
+            "build_hero":self.plan.hero,
+            "popular_purchases":self.plan.items,
+            "allies_observed_or_entered":a,
+            "enemies_observed_or_entered":e,
+            "advice":builds::advice(&a,&e,&self.settings.role),
+            "visible_enemy_markers":live.then_some(&self.game.visible),
+            "roshan_estimate_seconds":live.then(||self.game.window()),
+            "patch_label":self.patch,
+            "manual_threat_if_selected":self.selected.then_some(RULES[self.rule].0)
+        })
+        .to_string()
+    }
+}
+impl App {
+    pub fn threats(&mut self, u: &mut eg::Ui, live: bool) {
+        let (_, examples, picks, item, tip) = RULES[self.rule];
+        if self.tab == 1 {
+            self.build_panel(u)
+        }
+        u.label(
+            R::new("ENEMY THREAT    /    SELECT ONE")
+                .monospace()
+                .color(M),
+        );
+        u.add_space(5.);
+        eg::Grid::new("choices").spacing([8., 6.]).show(u, |u| {
+            for (i, r) in RULES.iter().enumerate() {
+                if u.add_sized([221., 28.], eg::Button::new(r.0).selected(i == self.rule))
+                    .clicked()
+                {
+                    self.rule = i;
+                    self.selected = true;
+                }
+                if i % 2 == 1 {
+                    u.end_row()
+                }
+            }
+        });
+        u.add_space(10.);
+        u.label(R::new(format!("Watch for   •   {examples}")).weak());
+        u.add_space(7.);
+        u.separator();
+        u.add_space(7.);
+        let (title, main, other) = if self.tab == 0 {
+            ("COUNTER PICKS", picks, item)
+        } else {
+            ("COUNTER ITEM", item, picks)
+        };
+        u.colored_label(M, title);
+        u.label(R::new(main).size(23.).strong());
+        u.colored_label(GOLD, other);
+        u.label(tip);
+        if self.tab == 1 && live {
+            u.label(inventory(&self.state));
+        }
+    }
+    pub fn meta_panel(&mut self, u: &mut eg::Ui) {
+        u.horizontal(|u| {
+            if u.button("Refresh stats").clicked() {
+                self.refresh()
+            }
+            u.label(format!("Valve patch   {}", self.patch));
+        });
+        u.label("OpenDota  /  Rolling pubs across patches · 10k+ picks");
+        u.add(
+            eg::TextEdit::singleline(&mut self.filter)
+                .hint_text("Filter by hero or role")
+                .desired_width(435.),
+        );
+        u.separator();
+        for h in &self.heroes {
+            let n = h["localized_name"].as_str().unwrap_or("?");
+            if !format!("{n} {}", h["roles"])
+                .to_lowercase()
+                .contains(&self.filter.to_lowercase())
+            {
+                continue;
+            }
+            let (w, p) = stats(h);
+            u.horizontal(|u| {
+                u.add_sized([162., 24.], eg::Label::new(n));
+                u.add(
+                    eg::ProgressBar::new(((w as f32 - 40.) / 20.).clamp(0., 1.))
+                        .desired_width(106.)
+                        .fill(M),
+                );
+                u.colored_label(M, format!("{w:.1}%"));
+                u.label(format!("{}k picks", p / 1000));
+            });
+        }
+    }
+    pub fn coach_panel(&mut self, u: &mut eg::Ui, live: bool) {
+        u.colored_label(M, "MATCH QUESTION");
+        u.checkbox(
+            &mut self.settings.auto,
+            "Auto-coach · send match context every 2 min",
+        );
+        u.label(format!(
+            "Provider   {}   /   {}",
+            self.settings.base, self.settings.model
+        ));
+        u.label("Send shares your question and match context with the configured provider.");
+        u.collapsing("Preview match context", |u| {
+            u.label(self.context(live));
+        });
+        u.horizontal(|u| {
+            for (label, prompt) in [
+                ("Next item", "What should I buy next and why?"),
+                ("Rotation", "What is my next safe rotation?"),
+                ("Teamfight", "How should I approach the next fight?"),
+            ] {
+                if u.button(label).clicked() {
+                    self.q = prompt.into()
+                }
+            }
+        });
+        u.add(
+            eg::TextEdit::multiline(&mut self.q)
+                .desired_width(437.)
+                .desired_rows(3)
+                .hint_text("What should I buy next as a position 4?"),
+        );
+        u.add_enabled_ui(!self.busy, |u| {
+            u.horizontal(|u| {
+                if u.button("Record 5s").clicked() {
+                    self.busy = true;
+                    self.a = "Listening…".into();
+                    let cfg = self.settings.clone();
+                    spawn(self.tx.clone(), move || Msg::Speech(speech::record(cfg)))
+                }
+                if u.add_enabled(!self.q.trim().is_empty(), eg::Button::new("Send"))
+                    .clicked()
+                {
+                    self.next_tip = self.game.clock.unwrap_or_default() + 120;
+                    let context = self.context(live);
+                    let (q, s) = (self.q.clone(), self.settings.clone());
+                    self.busy = true;
+                    self.a = "Thinking…".into();
+                    let epoch = self.epoch;
+                    spawn(self.tx.clone(), move || {
+                        Msg::Answer(epoch, io::ask(context, q, s))
+                    })
+                }
+                u.checkbox(&mut self.settings.speak, "Speak answer");
+            });
+        });
+        u.separator();
+        u.label(&self.a);
+    }
+}

@@ -1,0 +1,58 @@
+pub const RULES: [(&str, &str, &str, &str, &str); 8] = [
+    (
+        "Illusions",
+        "Phantom Lancer, Naga Siren, Terrorblade",
+        "Earthshaker / Axe",
+        "Mjollnir",
+        "Cast Static Charge on the frontliner before the swarm commits. Avoid single-target bursts until the real hero is identified.",
+    ),
+    (
+        "Healing",
+        "Huskar, Alchemist, Morphling",
+        "Ancient Apparition / Axe",
+        "Spirit Vessel",
+        "Apply on the focus target after a dispel. A ranged core can consider Eye of Skadi instead.",
+    ),
+    (
+        "Evasion",
+        "Phantom Assassin, Windranger",
+        "Lina / Lion",
+        "Monkey King Bar",
+        "Buy on a right-click core when misses cost kills. Early magic damage can delay this purchase.",
+    ),
+    (
+        "Invisibility",
+        "Riki, Bounty Hunter, Clinkz",
+        "Slardar / Zeus",
+        "Dust of Appearance",
+        "Carry detection before leaving lane. Place sentries around objectives and fight inside their coverage.",
+    ),
+    (
+        "Magic burst",
+        "Lina, Zeus, Leshrac",
+        "Anti-Mage / Pugna",
+        "Pipe of Insight",
+        "Coordinate one team barrier before the first volley. Consider BKB on a core that needs uninterrupted attacks.",
+    ),
+    (
+        "Mobile cores",
+        "Storm Spirit, Puck, Ember Spirit",
+        "Disruptor / Silencer",
+        "Orchid Malevolence",
+        "Aim for a timing before defensive dispels. Chain silence with allied control instead of stacking both.",
+    ),
+    (
+        "Physical dive",
+        "Ursa, Sven, Lifestealer",
+        "Winter Wyvern / Vengeful Spirit",
+        "Force Staff",
+        "Keep distance from the first jump and push an ally to safety. Ghost Scepter can protect a support.",
+    ),
+    (
+        "Passives",
+        "Bristleback, Spectre, Timbersaw",
+        "Viper / Hoodwink",
+        "Silver Edge",
+        "Check whether the relevant passive can be broken. Coordinate damage during the break window.",
+    ),
+];
