@@ -215,6 +215,8 @@ impl App {
                     u.text_edit_singleline(v);
                 });
             }
+            self.draft_panel(u);
+            u.separator();
         }
         u.label(
             R::new("ENEMY THREAT    /    SELECT ONE")
@@ -377,4 +379,116 @@ fn enemy_memory_combines_draft_markers_and_manual_picks() {
     );
     assert!(game.update(&json!({"map":{"matchid":101},"player":{"team":2},"draft":draft})));
     assert_eq!(lineup("", &game.enemies), ["Axe"]);
+}
+
+impl App {
+    fn draft_panel(&mut self, u: &mut eg::Ui) {
+        let pools = &mut self.pools;
+        let mut changed = false;
+        u.horizontal_wrapped(|u| {
+            for (position, label, _) in draft::POSITIONS {
+                changed |= u
+                    .selectable_value(&mut pools.position, position, label)
+                    .changed();
+            }
+        });
+        let pool = &mut pools.heroes[pools.position as usize];
+        eg::CollapsingHeader::new(format!("Edit my pool ({})", pool.len()))
+            .id_salt("pool editor")
+            .show(u, |u| {
+                u.add(eg::TextEdit::singleline(&mut pools.search).hint_text("Search all heroes"));
+                let query = pools.search.trim().to_lowercase();
+                eg::ScrollArea::vertical()
+                    .id_salt("pool list")
+                    .max_height(130.)
+                    .show(u, |u| {
+                        u.horizontal_wrapped(|u| {
+                            for (_, name) in builds::roster() {
+                                if !name.to_lowercase().contains(&query) {
+                                    continue;
+                                }
+                                let selected = pool.contains(name);
+                                if u.selectable_label(selected, name).clicked() {
+                                    if selected {
+                                        pool.remove(name);
+                                    } else {
+                                        pool.insert(name.into());
+                                    }
+                                    changed = true;
+                                }
+                            }
+                        });
+                    });
+            });
+        if changed {
+            pools.save();
+        }
+        if !pools.error.is_empty() {
+            u.colored_label(GOLD, &pools.error);
+        }
+        let allies = lineup(&self.plan.allies, &self.game.allies);
+        let mut unavailable = self.game.bans.clone();
+        let me = builds::hero(self.state["hero"]["name"].as_str().unwrap_or_default());
+        if !me.is_empty() {
+            unavailable.insert(me.into());
+        }
+        let enemies = lineup(&self.plan.enemies, &self.game.enemies);
+        let picks = draft::rank(pools, &allies, &enemies, &unavailable);
+        u.separator();
+        if allies.is_empty() && enemies.is_empty() {
+            u.label("Waiting for live picks. Add hero names above to try a draft.");
+            return;
+        }
+        for personal in [true, false] {
+            let available: Vec<_> = picks
+                .iter()
+                .filter(|p| {
+                    if personal {
+                        p.personal
+                    } else {
+                        p.standard && p.score > 0
+                    }
+                })
+                .collect();
+            u.colored_label(
+                if personal { GOLD } else { M },
+                if personal { "MY POOL" } else { "ROLE PICKS" },
+            );
+            if available.is_empty() {
+                u.weak(if personal {
+                    if pools.heroes[pools.position as usize].is_empty() {
+                        "Add heroes to compare your picks."
+                    } else {
+                        "No pool heroes available."
+                    }
+                } else {
+                    "No clear role advantage yet."
+                });
+            }
+            for pick in available.iter().take(3) {
+                u.horizontal_wrapped(|u| {
+                    u.strong(format!("{}  {:+}", pick.name, pick.score));
+                    if pick.reasons.is_empty() {
+                        u.weak("No known interaction");
+                    }
+                    for reason in &pick.reasons {
+                        u.label(reason);
+                    }
+                });
+            }
+            if personal && available.len() > 3 {
+                u.collapsing("Rest of my pool", |u| {
+                    for p in &available[3..] {
+                        u.label(format!(
+                            "{}  {:+}   {}",
+                            p.name,
+                            p.score,
+                            p.reasons.join("  ")
+                        ));
+                    }
+                });
+            }
+        }
+        u.weak("Local rules · +3 counter · −3 risk · +2 ally combo");
+    }
 }

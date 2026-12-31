@@ -1,6 +1,6 @@
 # ◈ Yava Dota
 
-A Rust companion for Dota 2 on Windows and Linux/X11. Pick a threat in the draft, compare counters and collapse the menu into a translucent, click-through reminder while playing.
+A Rust companion for Dota 2 on Windows and Linux/X11. Rank picks against live lineups, compare counters and collapse the menu into a translucent, click-through reminder while playing.
 
 <img src="docs/draft.png" alt="Draft counters with simulated Axe telemetry" width="46%"> <img src="docs/meta.png" alt="Rolling pub win rates from OpenDota" width="46%">
 
@@ -84,7 +84,7 @@ A mode switch cannot unlock missing fields. Player and Practice reject nested ob
 
 ## 🧭 Make a decision
 
-- **Draft** — Choose one of eight threats manually. For example, select Illusions to compare Earthshaker and Axe. Suggestions are hand-written and can age with patches.
+- **Draft** — Select position 1–5 and open **Edit my pool** to search and toggle any heroes. Each position has its own pool, saved automatically in `pools.json` beside settings. This selection is independent of the Core/Support build setting. **My pool** ranks your available choices. **Role picks** shows up to three positive matches from the built-in role list. Both use observed picks and comma-separated full hero names, excluding known picks and reported bans. Each favorable enemy matchup adds 3 points, each unfavorable one subtracts 3, and an allied combo adds 2. Equal scores sort alphabetically. These local rules have limited matchup coverage and can age with patches. Scores are not win probabilities. The manual threat guide remains available below the rankings.
 - **Items** — Follow your GSI hero or type a name and pick from the list. Detecting your hero or selecting a build requests [purchase counts by phase](https://api.opendota.com/api/heroes/2/itemPopularity) from OpenDota for the selected hero. These are independent rankings, so avoid treating them as a purchase sequence. Choose Core or Support, then add comma-separated full hero names to supplement recognized markers. Try Sniper as an ally and Riki as an enemy. Local rules cover a subset of matchups. The HUD pins a manually selected threat and item.
 - **Meta** — Opening this tab fetches [OpenDota heroStats](https://api.opendota.com/api/heroStats) and [Valve's patch list](https://www.dota2.com/datafeed/patchnoteslist). Filter by hero or role. Heroes with at least 10,000 pub picks are sorted by wins divided by picks. Bars span 40–60%. The sample can include earlier patches.
 - **Coach** — Use Next item, Rotation or Teamfight, review the context and send. Enable Auto-coach for periodic suggestions. F8 shows the latest answer for 30 seconds in the compact HUD.

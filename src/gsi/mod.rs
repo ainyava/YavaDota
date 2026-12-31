@@ -45,8 +45,16 @@ pub fn spectator(v: &V) -> bool {
         .any(|k| ["team2", "team3"].iter().any(|t| v[*k][*t].is_object()))
 }
 pub fn picks(draft: &V, side: &mut std::collections::BTreeSet<String>) {
+    slots(draft, "pick", side)
+}
+pub fn bans(v: &V, game: &mut crate::live::Live) {
+    for team in ["team2", "team3"] {
+        slots(&v["draft"][team], "ban", &mut game.bans);
+    }
+}
+fn slots(draft: &V, prefix: &str, side: &mut std::collections::BTreeSet<String>) {
     for (key, value) in draft.as_object().into_iter().flatten() {
-        let Some(slot) = key.strip_prefix("pick") else {
+        let Some(slot) = key.strip_prefix(prefix) else {
             continue;
         };
         let slot = slot

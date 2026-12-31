@@ -4,6 +4,7 @@ use std::collections::BTreeSet;
 
 #[derive(Default)]
 pub struct Live {
+    pub bans: BTreeSet<String>,
     pub allies: BTreeSet<String>,
     pub enemies: BTreeSet<String>,
     pub visible: BTreeSet<String>,
@@ -45,6 +46,7 @@ impl Live {
         self.clock = t;
         let prev = std::mem::take(&mut self.visible);
         self.risk.clear();
+        crate::gsi::bans(v, self);
         let Some(side) = team(&v["player"]["team_name"]).or_else(|| team(&v["player"]["team"]))
         else {
             return reset;
