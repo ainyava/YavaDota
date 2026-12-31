@@ -12,7 +12,7 @@ pub struct Live {
     pub deaths: i64,
     pub risk: String,
     missing: Option<i64>,
-    match_id: String,
+    pub match_id: String,
 }
 fn team(v: &V) -> Option<bool> {
     match v.as_str().unwrap_or("").to_ascii_lowercase().as_str() {
@@ -31,16 +31,17 @@ pub fn time(t: i64) -> String {
 impl Live {
     pub fn update(&mut self, v: &V) -> bool {
         let t = v["map"]["clock_time"].as_i64();
-        let id = v["map"]["matchid"].to_string();
-        let reset = (!self.match_id.is_empty()
-            && id != self.match_id
-            && id != "null"
-            && self.match_id != "null")
-            || self.clock.zip(t).is_some_and(|(a, b)| b < a - 10);
+        let id = v["map"]["matchid"].to_string().trim_matches('"').to_owned();
+        let valid = !matches!(id.as_str(), "0" | "null" | "");
+        let reset =
+            (!self.match_id.is_empty() && id != self.match_id && valid && self.match_id != "null")
+                || self.clock.zip(t).is_some_and(|(a, b)| b < a - 10);
         if reset {
             *self = Self::default()
         }
-        self.match_id = id;
+        if valid {
+            self.match_id = id;
+        }
         self.clock = t;
         let prev = std::mem::take(&mut self.visible);
         self.risk.clear();
@@ -54,7 +55,11 @@ impl Live {
         let me = v["hero"]["name"].as_str().unwrap_or("");
         let mut nearby = BTreeSet::new();
         for m in map.values() {
-            let raw = m["unitname"].as_str().unwrap_or("");
+            let Ok(marker) = <crate::gsi::models::Marker as serde::Deserialize>::deserialize(m)
+            else {
+                continue;
+            };
+            let raw = marker.unitname;
             let name = hero(raw);
             if raw == me || name.is_empty() {
                 continue;
@@ -67,8 +72,8 @@ impl Live {
             self.enemies.insert(name.into());
             self.visible.insert(name.into());
             if let (Some(x), Some(y), Some(a), Some(b)) = (
-                m["xpos"].as_f64(),
-                m["ypos"].as_f64(),
+                marker.xpos,
+                marker.ypos,
                 v["hero"]["xpos"].as_f64(),
                 v["hero"]["ypos"].as_f64(),
             ) && (x - a).hypot(y - b) < 2200.
@@ -159,11 +164,11 @@ pub fn snapshot(v: &V) -> V {
         ),
         (
             "hero",
-            "name level health max_health mana max_mana alive respawn_seconds buyback_cost",
+            "name level health max_health mana max_mana alive respawn_seconds buyback_cost buyback_cooldown stunned silenced muted disarmed hexed rooted aghanims_scepter aghanims_shard xp health_percent mana_percent talent_0 talent_1 talent_2 talent_3 talent_4 talent_5 talent_6 talent_7",
         ),
         (
             "player",
-            "team_name gold kills deaths assists last_hits denies gpm xpm net_worth",
+            "team_name gold kills deaths assists last_hits denies gpm xpm gold_reliable gold_unreliable gold_from_hero_kills gold_from_creep_kills gold_from_income gold_from_shared",
         ),
     ] {
         for k in fields.split_whitespace() {
@@ -175,7 +180,7 @@ pub fn snapshot(v: &V) -> V {
             }
         }
     }
-    out["items"] = json!(crate::inventory(v));
+    out["items"]=json!(v["items"].as_object().into_iter().flat_map(|m|m.values()).filter(|x|x["name"].is_string()&&x["name"]!="empty").map(|x|json!({"item":x["name"],"cooldown":x["cooldown"],"charges":x["charges"],"ready":x["can_cast"]})).collect::<Vec<_>>());
     out["abilities"] = json!(
         v["abilities"]
             .as_object()
@@ -208,4 +213,17 @@ fn markers() {
     l.update(&v);
     assert!(!l.risk.is_empty());
     assert!(!snapshot(&v).to_string().contains("private"));
+}
+#[test]
+fn remembered_until_new_match() {
+    let mut g = Live::default();
+    let mut v = json!({"map":{"matchid":123,"clock_time":24},"player":{"team_name":"radiant"},"minimap":{"m":{"team":3,"unitname":"npc_dota_hero_riki"}}});
+    g.update(&v);
+    v["minimap"] = json!({});
+    v["map"]["matchid"] = V::Null;
+    g.update(&v);
+    assert!(g.enemies.contains("Riki") && g.visible.is_empty());
+    v["map"]["matchid"] = json!("124");
+    assert!(g.update(&v));
+    assert!(g.enemies.is_empty())
 }

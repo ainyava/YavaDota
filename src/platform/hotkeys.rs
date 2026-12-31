@@ -1,4 +1,4 @@
-use super::{Msg, Sender};
+use crate::{Msg, Sender};
 #[cfg(not(windows))]
 use x11rb::{connection::Connection, protocol::xproto::*};
 #[cfg(not(windows))]
@@ -61,5 +61,49 @@ pub fn keys(tx: &Sender<Msg>) -> Result<(), Box<dyn std::error::Error>> {
             _ if msg.message == WM_HOTKEY => tx.send(Msg::Key(msg.wParam as u32))?,
             _ => {}
         }
+    }
+}
+
+// Observe only the configured push-to-talk key. No input is synthesized.
+pub fn ptt(tx: Sender<Msg>) {
+    #[cfg(not(windows))]
+    let held = {
+        let Ok((c, _)) = x11rb::connect(None) else {
+            return;
+        };
+        let s = c.setup();
+        let Some(m) = c
+            .get_keyboard_mapping(s.min_keycode, s.max_keycode - s.min_keycode + 1)
+            .ok()
+            .and_then(|r| r.reply().ok())
+        else {
+            return;
+        };
+        let Some(i) = m
+            .keysyms
+            .chunks(m.keysyms_per_keycode as usize)
+            .position(|k| k[0] == 0xffc4)
+        else {
+            return;
+        };
+        let k = i + s.min_keycode as usize;
+        move || {
+            c.query_keymap()
+                .ok()
+                .and_then(|r| r.reply().ok())
+                .is_some_and(|v| v.keys[k / 8] & (1 << (k % 8)) != 0)
+        }
+    };
+    #[cfg(windows)]
+    let held =
+        || unsafe { windows_sys::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState(0x76) < 0 };
+    let mut before = false;
+    loop {
+        let now = held();
+        if now != before && tx.send(Msg::Talk(now)).is_err() {
+            break;
+        }
+        before = now;
+        std::thread::sleep(std::time::Duration::from_millis(35));
     }
 }

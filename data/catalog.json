@@ -1,0 +1,2995 @@
+{
+ "blink": [
+  "Blink Dagger",
+  2250,
+  []
+ ],
+ "overwhelming_blink": [
+  "Overwhelming Blink",
+  6800,
+  [
+   "blink",
+   "reaver"
+  ]
+ ],
+ "swift_blink": [
+  "Swift Blink",
+  6800,
+  [
+   "blink",
+   "eagle"
+  ]
+ ],
+ "arcane_blink": [
+  "Arcane Blink",
+  6800,
+  [
+   "blink",
+   "mystic_staff"
+  ]
+ ],
+ "recipe_arcane_blink": [
+  "Arcane Blink Recipe",
+  1750,
+  []
+ ],
+ "recipe_swift_blink": [
+  "Swift Blink Recipe",
+  1750,
+  []
+ ],
+ "recipe_overwhelming_blink": [
+  "Overwhelming Blink Recipe",
+  1750,
+  []
+ ],
+ "blades_of_attack": [
+  "Blades of Attack",
+  450,
+  []
+ ],
+ "broadsword": [
+  "Broadsword",
+  1000,
+  []
+ ],
+ "chainmail": [
+  "Chainmail",
+  500,
+  []
+ ],
+ "splintmail": [
+  "Splintmail",
+  950,
+  []
+ ],
+ "claymore": [
+  "Claymore",
+  1350,
+  []
+ ],
+ "helm_of_iron_will": [
+  "Helm of Iron Will",
+  975,
+  []
+ ],
+ "javelin": [
+  "Javelin",
+  900,
+  []
+ ],
+ "mithril_hammer": [
+  "Mithril Hammer",
+  1600,
+  []
+ ],
+ "platemail": [
+  "Platemail",
+  1400,
+  []
+ ],
+ "quarterstaff": [
+  "Quarterstaff",
+  900,
+  []
+ ],
+ "quelling_blade": [
+  "Quelling Blade",
+  100,
+  []
+ ],
+ "faerie_fire": [
+  "Faerie Fire",
+  65,
+  []
+ ],
+ "infused_raindrop": [
+  "Infused Raindrops",
+  225,
+  []
+ ],
+ "wind_lace": [
+  "Wind Lace",
+  225,
+  []
+ ],
+ "ring_of_protection": [
+  "Ring of Protection",
+  175,
+  []
+ ],
+ "stout_shield": [
+  "Stout Shield",
+  100,
+  []
+ ],
+ "moon_shard": [
+  "Moon Shard",
+  4000,
+  [
+   "hyperstone",
+   "hyperstone"
+  ]
+ ],
+ "gauntlets": [
+  "Gauntlets of Strength",
+  140,
+  []
+ ],
+ "slippers": [
+  "Slippers of Agility",
+  140,
+  []
+ ],
+ "mantle": [
+  "Mantle of Intelligence",
+  140,
+  []
+ ],
+ "branches": [
+  "Iron Branch",
+  55,
+  []
+ ],
+ "belt_of_strength": [
+  "Belt of Strength",
+  450,
+  []
+ ],
+ "boots_of_elves": [
+  "Band of Elvenskin",
+  450,
+  []
+ ],
+ "robe": [
+  "Robe of the Magi",
+  450,
+  []
+ ],
+ "circlet": [
+  "Circlet",
+  155,
+  []
+ ],
+ "crown": [
+  "Crown",
+  450,
+  []
+ ],
+ "diadem": [
+  "Diadem",
+  1000,
+  []
+ ],
+ "ogre_axe": [
+  "Ogre Axe",
+  1000,
+  []
+ ],
+ "blade_of_alacrity": [
+  "Blade of Alacrity",
+  1000,
+  []
+ ],
+ "staff_of_wizardry": [
+  "Staff of Wizardry",
+  1000,
+  []
+ ],
+ "ultimate_orb": [
+  "Ultimate Orb",
+  2800,
+  []
+ ],
+ "gloves": [
+  "Gloves of Haste",
+  450,
+  []
+ ],
+ "blitz_knuckles": [
+  "Blitz Knuckles",
+  1000,
+  []
+ ],
+ "lifesteal": [
+  "Morbid Mask",
+  900,
+  []
+ ],
+ "voodoo_mask": [
+  "Voodoo Mask",
+  650,
+  []
+ ],
+ "ring_of_regen": [
+  "Ring of Regen",
+  175,
+  []
+ ],
+ "sobi_mask": [
+  "Sage's Mask",
+  175,
+  []
+ ],
+ "boots": [
+  "Boots of Speed",
+  500,
+  []
+ ],
+ "gem": [
+  "Gem of True Sight",
+  900,
+  []
+ ],
+ "shawl": [
+  "Shawl",
+  450,
+  []
+ ],
+ "cloak": [
+  "Cloak",
+  900,
+  []
+ ],
+ "talisman_of_evasion": [
+  "Talisman of Evasion",
+  1300,
+  []
+ ],
+ "cheese": [
+  "Cheese",
+  1000,
+  []
+ ],
+ "magic_stick": [
+  "Magic Stick",
+  200,
+  []
+ ],
+ "recipe_magic_wand": [
+  "Magic Wand Recipe",
+  150,
+  []
+ ],
+ "magic_wand": [
+  "Magic Wand",
+  460,
+  [
+   "magic_stick",
+   "branches",
+   "branches"
+  ]
+ ],
+ "ghost": [
+  "Ghost Scepter",
+  1500,
+  []
+ ],
+ "clarity": [
+  "Clarity",
+  60,
+  []
+ ],
+ "enchanted_mango": [
+  "Enchanted Mango",
+  65,
+  []
+ ],
+ "famango": [
+  "Healing Lotus",
+  0,
+  []
+ ],
+ "great_famango": [
+  "Great Healing Lotus",
+  0,
+  [
+   "famango",
+   "famango",
+   "famango"
+  ]
+ ],
+ "greater_famango": [
+  "Greater Healing Lotus",
+  0,
+  [
+   "great_famango",
+   "great_famango"
+  ]
+ ],
+ "blood_grenade": [
+  "Blood Grenade",
+  50,
+  []
+ ],
+ "bloodslinger": [
+  "Bloodslinger",
+  925,
+  [
+   "sobi_mask",
+   "mantle",
+   "mantle",
+   "blood_grenade"
+  ]
+ ],
+ "royale_with_cheese": [
+  "Block of Cheese",
+  2,
+  []
+ ],
+ "flask": [
+  "Healing Salve",
+  100,
+  []
+ ],
+ "dust": [
+  "Dust of Appearance",
+  80,
+  []
+ ],
+ "bottle": [
+  "Bottle",
+  675,
+  []
+ ],
+ "ward_observer": [
+  "Observer Ward",
+  0,
+  []
+ ],
+ "ward_sentry": [
+  "Sentry Ward",
+  50,
+  []
+ ],
+ "ward_dispenser": [
+  "Observer and Sentry Wards",
+  50,
+  [
+   "ward_sentry",
+   "ward_observer"
+  ]
+ ],
+ "tango": [
+  "Tango",
+  90,
+  []
+ ],
+ "tango_single": [
+  "Tango (Shared)",
+  30,
+  []
+ ],
+ "courier": [
+  "Animal Courier",
+  50,
+  []
+ ],
+ "flying_courier": [
+  "Flying Courier",
+  100,
+  []
+ ],
+ "tpscroll": [
+  "Town Portal Scroll",
+  100,
+  []
+ ],
+ "recipe_travel_boots": [
+  "Boots of Travel Recipe",
+  2000,
+  []
+ ],
+ "travel_boots": [
+  "Boots of Travel",
+  2500,
+  [
+   "boots"
+  ]
+ ],
+ "travel_boots_2": [
+  "Boots of Travel 2",
+  4500,
+  [
+   "travel_boots",
+   "recipe_travel_boots"
+  ]
+ ],
+ "phase_boots": [
+  "Phase Boots",
+  1450,
+  [
+   "boots",
+   "chainmail",
+   "blades_of_attack"
+  ]
+ ],
+ "demon_edge": [
+  "Demon Edge",
+  2200,
+  []
+ ],
+ "eagle": [
+  "Eaglesong",
+  2800,
+  []
+ ],
+ "reaver": [
+  "Reaver",
+  2800,
+  []
+ ],
+ "relic": [
+  "Sacred Relic",
+  3400,
+  []
+ ],
+ "hyperstone": [
+  "Hyperstone",
+  2000,
+  []
+ ],
+ "ring_of_health": [
+  "Ring of Health",
+  700,
+  []
+ ],
+ "ring_of_tarrasque": [
+  "Ring of Tarrasque",
+  1700,
+  []
+ ],
+ "void_stone": [
+  "Void Stone",
+  700,
+  []
+ ],
+ "tiara_of_selemene": [
+  "Tiara of Selemene",
+  1700,
+  []
+ ],
+ "mystic_staff": [
+  "Mystic Staff",
+  2800,
+  []
+ ],
+ "energy_booster": [
+  "Energy Booster",
+  800,
+  []
+ ],
+ "point_booster": [
+  "Point Booster",
+  1200,
+  []
+ ],
+ "vitality_booster": [
+  "Vitality Booster",
+  1000,
+  []
+ ],
+ "fluffy_hat": [
+  "Fluffy Hat",
+  250,
+  []
+ ],
+ "wizard_hat": [
+  "Wizard Hat",
+  250,
+  []
+ ],
+ "power_treads": [
+  "Power Treads",
+  1400,
+  [
+   "boots",
+   "gloves",
+   "belt_of_strength"
+  ]
+ ],
+ "recipe_phylactery": [
+  "Phylactery Recipe",
+  200,
+  []
+ ],
+ "phylactery": [
+  "Phylactery",
+  2600,
+  [
+   "pers",
+   "diadem"
+  ]
+ ],
+ "angels_demise": [
+  "Khanda",
+  5600,
+  [
+   "phylactery",
+   "soul_booster"
+  ]
+ ],
+ "recipe_caduceus": [
+  "Caduceus Recipe",
+  600,
+  []
+ ],
+ "caduceus": [
+  "Caduceus",
+  5400,
+  [
+   "force_staff",
+   "phylactery"
+  ]
+ ],
+ "recipe_hand_of_midas": [
+  "Hand of Midas Recipe",
+  1750,
+  []
+ ],
+ "hand_of_midas": [
+  "Hand of Midas",
+  2200,
+  [
+   "gloves"
+  ]
+ ],
+ "oblivion_staff": [
+  "Oblivion Staff",
+  1625,
+  [
+   "blitz_knuckles",
+   "robe",
+   "sobi_mask"
+  ]
+ ],
+ "recipe_witch_blade": [
+  "Witch Blade Recipe",
+  650,
+  []
+ ],
+ "witch_blade": [
+  "Witch Blade",
+  2775,
+  [
+   "oblivion_staff",
+   "chainmail"
+  ]
+ ],
+ "pers": [
+  "Perseverance",
+  1400,
+  [
+   "ring_of_health",
+   "void_stone"
+  ]
+ ],
+ "cornucopia": [
+  "Cornucopia",
+  1200,
+  []
+ ],
+ "poor_mans_shield": [
+  "Poor Man's Shield",
+  0,
+  []
+ ],
+ "recipe_bracer": [
+  "Bracer Recipe",
+  210,
+  []
+ ],
+ "bracer": [
+  "Bracer",
+  505,
+  [
+   "circlet",
+   "gauntlets"
+  ]
+ ],
+ "recipe_wraith_band": [
+  "Wraith Band Recipe",
+  210,
+  []
+ ],
+ "wraith_band": [
+  "Wraith Band",
+  505,
+  [
+   "circlet",
+   "slippers"
+  ]
+ ],
+ "recipe_null_talisman": [
+  "Null Talisman Recipe",
+  210,
+  []
+ ],
+ "null_talisman": [
+  "Null Talisman",
+  505,
+  [
+   "circlet",
+   "mantle"
+  ]
+ ],
+ "recipe_mekansm": [
+  "Mekansm Recipe",
+  850,
+  []
+ ],
+ "mekansm": [
+  "Mekansm",
+  1775,
+  [
+   "headdress",
+   "chainmail"
+  ]
+ ],
+ "vladmir": [
+  "Vladmir's Offering",
+  2200,
+  [
+   "buckler",
+   "ring_of_basilius",
+   "lifesteal",
+   "blades_of_attack"
+  ]
+ ],
+ "ristuls_devotion": [
+  "Ristul's Devotion",
+  3800,
+  [
+   "vladmir",
+   "splintmail",
+   "voodoo_mask"
+  ]
+ ],
+ "wraith_pact": [
+  "Wraith Pact",
+  3800,
+  [
+   "vladmir",
+   "point_booster"
+  ]
+ ],
+ "recipe_buckler": [
+  "Buckler Recipe",
+  250,
+  []
+ ],
+ "buckler": [
+  "Buckler",
+  425,
+  [
+   "ring_of_protection"
+  ]
+ ],
+ "recipe_ring_of_basilius": [
+  "Ring of Basilius Recipe",
+  250,
+  []
+ ],
+ "ring_of_basilius": [
+  "Ring of Basilius",
+  425,
+  [
+   "sobi_mask"
+  ]
+ ],
+ "recipe_holy_locket": [
+  "Holy Locket Recipe",
+  1340,
+  []
+ ],
+ "holy_locket": [
+  "Holy Locket",
+  2250,
+  [
+   "magic_wand",
+   "crown"
+  ]
+ ],
+ "recipe_pipe": [
+  "Pipe of Insight Recipe",
+  675,
+  []
+ ],
+ "pipe": [
+  "Pipe of Insight",
+  3725,
+  [
+   "ring_of_tarrasque",
+   "cloak",
+   "shawl",
+   ""
+  ]
+ ],
+ "recipe_urn_of_shadows": [
+  "Urn of Shadows Recipe",
+  370,
+  []
+ ],
+ "urn_of_shadows": [
+  "Urn of Shadows",
+  875,
+  [
+   "sobi_mask",
+   "ring_of_protection",
+   "circlet",
+   ""
+  ]
+ ],
+ "recipe_headdress": [
+  "Headdress Recipe",
+  250,
+  []
+ ],
+ "headdress": [
+  "Headdress",
+  425,
+  [
+   "ring_of_regen"
+  ]
+ ],
+ "recipe_sheepstick": [
+  "Scythe of Vyse Recipe",
+  700,
+  []
+ ],
+ "sheepstick": [
+  "Scythe of Vyse",
+  5200,
+  [
+   "mystic_staff",
+   "tiara_of_selemene"
+  ]
+ ],
+ "recipe_orchid": [
+  "Orchid Malevolence Recipe",
+  300,
+  []
+ ],
+ "orchid": [
+  "Orchid Malevolence",
+  3275,
+  [
+   "oblivion_staff",
+   "claymore"
+  ]
+ ],
+ "recipe_bloodthorn": [
+  "Bloodthorn Recipe",
+  1350,
+  []
+ ],
+ "bloodthorn": [
+  "Bloodthorn",
+  6250,
+  [
+   "orchid",
+   "oblivion_staff"
+  ]
+ ],
+ "echo_sabre": [
+  "Echo Sabre",
+  2700,
+  [
+   "ogre_axe",
+   "broadsword",
+   "void_stone"
+  ]
+ ],
+ "recipe_cyclone": [
+  "Eul's Scepter Recipe",
+  675,
+  []
+ ],
+ "cyclone": [
+  "Eul's Scepter of Divinity",
+  2600,
+  [
+   "staff_of_wizardry",
+   "void_stone",
+   "wind_lace"
+  ]
+ ],
+ "recipe_wind_waker": [
+  "Wind Waker Recipe",
+  1400,
+  []
+ ],
+ "wind_waker": [
+  "Wind Waker",
+  6800,
+  [
+   "cyclone",
+   "mystic_staff"
+  ]
+ ],
+ "recipe_aether_lens": [
+  "Aether Lens Recipe",
+  600,
+  []
+ ],
+ "aether_lens": [
+  "Aether Lens",
+  2100,
+  [
+   "energy_booster",
+   "void_stone"
+  ]
+ ],
+ "recipe_force_staff": [
+  "Force Staff Recipe",
+  950,
+  []
+ ],
+ "force_staff": [
+  "Force Staff",
+  2200,
+  [
+   "staff_of_wizardry",
+   "fluffy_hat"
+  ]
+ ],
+ "recipe_hurricane_pike": [
+  "Hurricane Pike Recipe",
+  350,
+  []
+ ],
+ "hurricane_pike": [
+  "Hurricane Pike",
+  4550,
+  [
+   "force_staff",
+   "dragon_lance"
+  ]
+ ],
+ "recipe_dagon": [
+  "Dagon Recipe",
+  1100,
+  []
+ ],
+ "dagon": [
+  "Dagon",
+  3000,
+  [
+   "point_booster",
+   "crown",
+   "wizard_hat"
+  ]
+ ],
+ "dagon_2": [
+  "Dagon",
+  4100,
+  []
+ ],
+ "dagon_3": [
+  "Dagon",
+  5200,
+  []
+ ],
+ "dagon_4": [
+  "Dagon",
+  6300,
+  []
+ ],
+ "dagon_5": [
+  "Dagon",
+  7400,
+  []
+ ],
+ "recipe_necronomicon": [
+  "Necronomicon Recipe",
+  1250,
+  []
+ ],
+ "necronomicon": [
+  "Necronomicon",
+  2700,
+  [
+   "staff_of_wizardry",
+   "belt_of_strength"
+  ]
+ ],
+ "necronomicon_2": [
+  "Necronomicon",
+  3950,
+  [
+   "necronomicon",
+   "recipe_necronomicon"
+  ]
+ ],
+ "necronomicon_3": [
+  "Necronomicon",
+  5200,
+  [
+   "necronomicon_2",
+   "recipe_necronomicon"
+  ]
+ ],
+ "ultimate_scepter": [
+  "Aghanim's Scepter",
+  4200,
+  [
+   "point_booster",
+   "staff_of_wizardry",
+   "ogre_axe",
+   "blade_of_alacrity"
+  ]
+ ],
+ "recipe_ultimate_scepter_2": [
+  "Aghanim's Blessing Recipe",
+  1600,
+  []
+ ],
+ "ultimate_scepter_2": [
+  "Aghanim's Blessing",
+  5800,
+  [
+   "ultimate_scepter"
+  ]
+ ],
+ "ultimate_scepter_roshan": [
+  "Aghanim's Blessing - Roshan",
+  5800,
+  []
+ ],
+ "aghanims_shard": [
+  "Aghanim's Shard",
+  1400,
+  []
+ ],
+ "aghanims_shard_roshan": [
+  "Aghanim's Shard - Consumable",
+  1400,
+  []
+ ],
+ "eldwurms_edda": [
+  "Eldwurm's Edda",
+  0,
+  []
+ ],
+ "recipe_refresher": [
+  "Refresher Orb Recipe",
+  1600,
+  []
+ ],
+ "refresher": [
+  "Refresher Orb",
+  5000,
+  [
+   "ring_of_tarrasque",
+   "tiara_of_selemene"
+  ]
+ ],
+ "recipe_assault": [
+  "Assault Cuirass Recipe",
+  1300,
+  []
+ ],
+ "assault": [
+  "Assault Cuirass",
+  5125,
+  [
+   "buckler",
+   "hyperstone",
+   "platemail"
+  ]
+ ],
+ "recipe_heart": [
+  "Heart of Tarrasque Recipe",
+  800,
+  []
+ ],
+ "heart": [
+  "Heart of Tarrasque",
+  5300,
+  [
+   "reaver",
+   "ring_of_tarrasque"
+  ]
+ ],
+ "recipe_black_king_bar": [
+  "Black King Bar Recipe",
+  1450,
+  []
+ ],
+ "black_king_bar": [
+  "Black King Bar",
+  4050,
+  [
+   "mithril_hammer",
+   "ogre_axe"
+  ]
+ ],
+ "aegis": [
+  "Aegis of the Immortal",
+  0,
+  []
+ ],
+ "recipe_shivas_guard": [
+  "Shiva's Guard Recipe",
+  1250,
+  []
+ ],
+ "shivas_guard": [
+  "Shiva's Guard",
+  4500,
+  [
+   "platemail",
+   "splintmail",
+   "chasm_stone"
+  ]
+ ],
+ "bloodstone": [
+  "Bloodstone",
+  4700,
+  [
+   "veil_of_discord",
+   "soul_booster"
+  ]
+ ],
+ "recipe_sphere": [
+  "Linken's Sphere Recipe",
+  600,
+  []
+ ],
+ "sphere": [
+  "Linken's Sphere",
+  4800,
+  [
+   "pers",
+   "ultimate_orb",
+   ""
+  ]
+ ],
+ "recipe_lotus_orb": [
+  "Lotus Orb Recipe",
+  250,
+  []
+ ],
+ "lotus_orb": [
+  "Lotus Orb",
+  3850,
+  [
+   "pers",
+   "platemail",
+   "energy_booster"
+  ]
+ ],
+ "recipe_meteor_hammer": [
+  "Meteor Hammer Recipe",
+  300,
+  []
+ ],
+ "meteor_hammer": [
+  "Meteor Hammer",
+  2750,
+  [
+   "kaya",
+   "crown"
+  ]
+ ],
+ "recipe_starforge": [
+  "Starforge Recipe",
+  450,
+  []
+ ],
+ "starforge": [
+  "Starforge",
+  6000,
+  [
+   "meteor_hammer",
+   "ultimate_orb"
+  ]
+ ],
+ "nullifier": [
+  "Nullifier",
+  4350,
+  [
+   "relic",
+   "splintmail"
+  ]
+ ],
+ "recipe_aeon_disk": [
+  "Aeon Disk Recipe",
+  1200,
+  []
+ ],
+ "aeon_disk": [
+  "Aeon Disk",
+  3000,
+  [
+   "vitality_booster",
+   "energy_booster"
+  ]
+ ],
+ "recipe_kaya": [
+  "Kaya Recipe",
+  550,
+  []
+ ],
+ "kaya": [
+  "Kaya",
+  2000,
+  [
+   "staff_of_wizardry",
+   "robe"
+  ]
+ ],
+ "trident": [
+  "Trident",
+  6001,
+  [
+   "kaya",
+   "sange",
+   "yasha",
+   ""
+  ]
+ ],
+ "refresher_shard": [
+  "Refresher Shard",
+  1000,
+  []
+ ],
+ "recipe_spirit_vessel": [
+  "Spirit Vessel Recipe",
+  850,
+  []
+ ],
+ "spirit_vessel": [
+  "Spirit Vessel",
+  2725,
+  [
+   "urn_of_shadows",
+   "diadem"
+  ]
+ ],
+ "recipe_essence_distiller": [
+  "Essence Distiller Recipe",
+  150,
+  []
+ ],
+ "essence_distiller": [
+  "Essence Distiller",
+  1775,
+  [
+   "urn_of_shadows",
+   "chainmail",
+   "wizard_hat"
+  ]
+ ],
+ "vanguard": [
+  "Vanguard",
+  1700,
+  [
+   "vitality_booster",
+   "ring_of_health"
+  ]
+ ],
+ "recipe_crimson_guard": [
+  "Crimson Guard Recipe",
+  625,
+  []
+ ],
+ "crimson_guard": [
+  "Crimson Guard",
+  3725,
+  [
+   "vanguard",
+   "buckler",
+   "helm_of_iron_will"
+  ]
+ ],
+ "recipe_blade_mail": [
+  "Blade Mail Recipe",
+  400,
+  []
+ ],
+ "blade_mail": [
+  "Blade Mail",
+  2350,
+  [
+   "broadsword",
+   "splintmail"
+  ]
+ ],
+ "soul_booster": [
+  "Soul Booster",
+  3000,
+  [
+   "point_booster",
+   "vitality_booster",
+   "energy_booster"
+  ]
+ ],
+ "hood_of_defiance": [
+  "Hood of Defiance",
+  0,
+  []
+ ],
+ "recipe_eternal_shroud": [
+  "Eternal Shroud Recipe",
+  900,
+  []
+ ],
+ "eternal_shroud": [
+  "Eternal Shroud",
+  3900,
+  [
+   "cloak",
+   "ogre_axe",
+   "vitality_booster"
+  ]
+ ],
+ "recipe_consecrated_wraps": [
+  "Consecrated Wraps Recipe",
+  700,
+  []
+ ],
+ "consecrated_wraps": [
+  "Consecrated Wraps",
+  2600,
+  [
+   "vitality_booster",
+   "shawl",
+   "crown"
+  ]
+ ],
+ "recipe_crellas_crozier": [
+  "Crella's Crozier Recipe",
+  300,
+  []
+ ],
+ "crellas_crozier": [
+  "Crella's Crozier",
+  4800,
+  [
+   "ghost",
+   "soul_booster"
+  ]
+ ],
+ "rapier": [
+  "Divine Rapier",
+  5600,
+  [
+   "relic",
+   "demon_edge"
+  ]
+ ],
+ "recipe_monkey_king_bar": [
+  "Monkey King Bar Recipe",
+  900,
+  []
+ ],
+ "monkey_king_bar": [
+  "Monkey King Bar",
+  5000,
+  [
+   "demon_edge",
+   "blitz_knuckles",
+   "quarterstaff"
+  ]
+ ],
+ "radiance": [
+  "Radiance",
+  4700,
+  [
+   "relic",
+   "talisman_of_evasion"
+  ]
+ ],
+ "butterfly": [
+  "Butterfly",
+  5000,
+  [
+   "eagle",
+   "talisman_of_evasion",
+   "quarterstaff"
+  ]
+ ],
+ "recipe_greater_crit": [
+  "Daedalus Recipe",
+  1000,
+  []
+ ],
+ "greater_crit": [
+  "Daedalus",
+  5200,
+  [
+   "lesser_crit",
+   "demon_edge"
+  ]
+ ],
+ "recipe_basher": [
+  "Skull Basher Recipe",
+  825,
+  []
+ ],
+ "basher": [
+  "Skull Basher",
+  2875,
+  [
+   "mithril_hammer",
+   "belt_of_strength"
+  ]
+ ],
+ "recipe_bfury": [
+  "Battle Fury Recipe",
+  400,
+  []
+ ],
+ "bfury": [
+  "Battle Fury",
+  3900,
+  [
+   "pers",
+   "broadsword",
+   "broadsword",
+   "quelling_blade"
+  ]
+ ],
+ "recipe_manta": [
+  "Manta Style Recipe",
+  1550,
+  []
+ ],
+ "manta": [
+  "Manta Style",
+  4550,
+  [
+   "yasha",
+   "diadem"
+  ]
+ ],
+ "recipe_lesser_crit": [
+  "Crystalys Recipe",
+  200,
+  []
+ ],
+ "lesser_crit": [
+  "Crystalys",
+  2000,
+  [
+   "claymore",
+   "blades_of_attack"
+  ]
+ ],
+ "recipe_dragon_lance": [
+  "Dragon Lance Recipe",
+  550,
+  []
+ ],
+ "dragon_lance": [
+  "Dragon Lance",
+  2000,
+  [
+   "blade_of_alacrity",
+   "belt_of_strength"
+  ]
+ ],
+ "recipe_armlet": [
+  "Armlet of Mordiggian Recipe",
+  625,
+  []
+ ],
+ "armlet": [
+  "Armlet of Mordiggian",
+  2500,
+  [
+   "helm_of_iron_will",
+   "gloves",
+   "blades_of_attack"
+  ]
+ ],
+ "invis_sword": [
+  "Shadow Blade",
+  3250,
+  [
+   "claymore",
+   "blitz_knuckles",
+   "shadow_amulet"
+  ]
+ ],
+ "recipe_silver_edge": [
+  "Silver Edge Recipe",
+  250,
+  []
+ ],
+ "silver_edge": [
+  "Silver Edge",
+  5700,
+  [
+   "invis_sword",
+   "demon_edge"
+  ]
+ ],
+ "sange_and_yasha": [
+  "Sange and Yasha",
+  4000,
+  [
+   "sange",
+   "yasha"
+  ]
+ ],
+ "kaya_and_sange": [
+  "Kaya and Sange",
+  4000,
+  [
+   "kaya",
+   "sange"
+  ]
+ ],
+ "yasha_and_kaya": [
+  "Yasha and Kaya",
+  4000,
+  [
+   "yasha",
+   "kaya"
+  ]
+ ],
+ "satanic": [
+  "Satanic",
+  5050,
+  [
+   "reaver",
+   "claymore",
+   "lifesteal"
+  ]
+ ],
+ "recipe_mjollnir": [
+  "Mjollnir Recipe",
+  550,
+  []
+ ],
+ "mjollnir": [
+  "Mjollnir",
+  5500,
+  [
+   "maelstrom",
+   "hyperstone"
+  ]
+ ],
+ "skadi": [
+  "Eye of Skadi",
+  5900,
+  [
+   "ultimate_orb",
+   "ultimate_orb",
+   "orb_of_frost"
+  ]
+ ],
+ "recipe_sange": [
+  "Sange Recipe",
+  550,
+  []
+ ],
+ "sange": [
+  "Sange",
+  2000,
+  [
+   "ogre_axe",
+   "belt_of_strength"
+  ]
+ ],
+ "recipe_helm_of_the_dominator": [
+  "Helm of the Dominator Recipe",
+  1125,
+  []
+ ],
+ "helm_of_the_dominator": [
+  "Helm of the Dominator",
+  2550,
+  [
+   "helm_of_iron_will",
+   "crown"
+  ]
+ ],
+ "recipe_helm_of_the_overlord": [
+  "Helm of the Overlord Recipe",
+  300,
+  []
+ ],
+ "helm_of_the_overlord": [
+  "Helm of the Overlord",
+  5650,
+  [
+   "helm_of_the_dominator",
+   "ultimate_orb"
+  ]
+ ],
+ "recipe_maelstrom": [
+  "Maelstrom Recipe",
+  900,
+  []
+ ],
+ "maelstrom": [
+  "Maelstrom",
+  2950,
+  [
+   "mithril_hammer",
+   "gloves"
+  ]
+ ],
+ "recipe_gungir": [
+  "Gleipnir Recipe",
+  300,
+  []
+ ],
+ "gungir": [
+  "Gleipnir",
+  4650,
+  [
+   "rod_of_atos",
+   "point_booster",
+   "chasm_stone"
+  ]
+ ],
+ "desolator": [
+  "Desolator",
+  3500,
+  [
+   "mithril_hammer",
+   "mithril_hammer",
+   "blight_stone"
+  ]
+ ],
+ "recipe_yasha": [
+  "Yasha Recipe",
+  550,
+  []
+ ],
+ "yasha": [
+  "Yasha",
+  2000,
+  [
+   "blade_of_alacrity",
+   "boots_of_elves"
+  ]
+ ],
+ "mask_of_madness": [
+  "Mask of Madness",
+  1800,
+  [
+   "lifesteal",
+   "quarterstaff"
+  ]
+ ],
+ "recipe_diffusal_blade": [
+  "Diffusal Blade Recipe",
+  1050,
+  []
+ ],
+ "diffusal_blade": [
+  "Diffusal Blade",
+  2500,
+  [
+   "blade_of_alacrity",
+   "robe"
+  ]
+ ],
+ "recipe_disperser": [
+  "Disperser Recipe",
+  800,
+  []
+ ],
+ "disperser": [
+  "Disperser",
+  6100,
+  [
+   "diffusal_blade",
+   "eagle"
+  ]
+ ],
+ "recipe_ethereal_blade": [
+  "Ethereal Blade Recipe",
+  900,
+  []
+ ],
+ "ethereal_blade": [
+  "Ethereal Blade",
+  5200,
+  [
+   "ultimate_orb",
+   "ghost"
+  ]
+ ],
+ "recipe_soul_ring": [
+  "Soul Ring Recipe",
+  350,
+  []
+ ],
+ "soul_ring": [
+  "Soul Ring",
+  805,
+  [
+   "ring_of_protection",
+   "gauntlets",
+   "gauntlets"
+  ]
+ ],
+ "recipe_arcane_boots": [
+  "Arcane Boots Recipe",
+  325,
+  []
+ ],
+ "arcane_boots": [
+  "Arcane Boots",
+  1500,
+  [
+   "boots",
+   "ring_of_basilius",
+   "wizard_hat"
+  ]
+ ],
+ "recipe_octarine_core": [
+  "Octarine Core Recipe",
+  400,
+  []
+ ],
+ "octarine_core": [
+  "Octarine Core",
+  5100,
+  [
+   "soul_booster",
+   "tiara_of_selemene",
+   ""
+  ]
+ ],
+ "orb_of_venom": [
+  "Orb of Venom",
+  350,
+  []
+ ],
+ "blight_stone": [
+  "Orb of Blight",
+  300,
+  []
+ ],
+ "orb_of_corrosion": [
+  "Orb of Corrosion",
+  880,
+  [
+   "orb_of_frost",
+   "blight_stone",
+   "slippers",
+   "slippers"
+  ]
+ ],
+ "orb_of_frost": [
+  "Orb of Frost",
+  300,
+  []
+ ],
+ "recipe_falcon_blade": [
+  "Falcon Blade Recipe",
+  250,
+  []
+ ],
+ "falcon_blade": [
+  "Falcon Blade",
+  1125,
+  [
+   "blades_of_attack",
+   "fluffy_hat",
+   "sobi_mask"
+  ]
+ ],
+ "mage_slayer": [
+  "Mage Slayer",
+  3100,
+  [
+   "pers",
+   "cloak",
+   "blades_of_attack",
+   "orb_of_venom"
+  ]
+ ],
+ "recipe_ancient_janggo": [
+  "Drum of Endurance Recipe",
+  525,
+  []
+ ],
+ "ancient_janggo": [
+  "Drum of Endurance",
+  1625,
+  [
+   "headdress",
+   "belt_of_strength",
+   "wind_lace"
+  ]
+ ],
+ "boots_of_bearing": [
+  "Boots of Bearing",
+  4225,
+  [
+   "tranquil_boots",
+   "ancient_janggo",
+   "ring_of_tarrasque"
+  ]
+ ],
+ "medallion_of_courage": [
+  "Medallion of Courage",
+  0,
+  [
+   "chainmail",
+   "sobi_mask",
+   "blight_stone"
+  ]
+ ],
+ "recipe_solar_crest": [
+  "Solar Crest Recipe",
+  600,
+  []
+ ],
+ "solar_crest": [
+  "Solar Crest",
+  2575,
+  [
+   "pavise",
+   "chainmail",
+   "wind_lace"
+  ]
+ ],
+ "recipe_pavise": [
+  "Pavise Recipe",
+  575,
+  []
+ ],
+ "pavise": [
+  "Pavise",
+  1250,
+  [
+   "wizard_hat",
+   "fluffy_hat",
+   "ring_of_protection"
+  ]
+ ],
+ "smoke_of_deceit": [
+  "Smoke of Deceit",
+  50,
+  []
+ ],
+ "tome_of_knowledge": [
+  "Tome of Knowledge",
+  75,
+  []
+ ],
+ "recipe_veil_of_discord": [
+  "Veil of Discord Recipe",
+  350,
+  []
+ ],
+ "veil_of_discord": [
+  "Veil of Discord",
+  1700,
+  [
+   "voodoo_mask",
+   "robe",
+   "fluffy_hat"
+  ]
+ ],
+ "recipe_devastator": [
+  "Parasma Recipe",
+  400,
+  []
+ ],
+ "devastator": [
+  "Parasma",
+  5975,
+  [
+   "witch_blade",
+   "mystic_staff"
+  ]
+ ],
+ "recipe_guardian_greaves": [
+  "Guardian Greaves Recipe",
+  1075,
+  []
+ ],
+ "guardian_greaves": [
+  "Guardian Greaves",
+  4350,
+  [
+   "arcane_boots",
+   "mekansm"
+  ]
+ ],
+ "recipe_rod_of_atos": [
+  "Rod of Atos Recipe",
+  250,
+  []
+ ],
+ "rod_of_atos": [
+  "Rod of Atos",
+  2250,
+  [
+   "staff_of_wizardry",
+   "vitality_booster"
+  ]
+ ],
+ "recipe_iron_talon": [
+  "Iron Talon Recipe",
+  125,
+  []
+ ],
+ "iron_talon": [
+  "Iron Talon",
+  0,
+  [
+   "quelling_blade",
+   "ring_of_protection"
+  ]
+ ],
+ "recipe_abyssal_blade": [
+  "Abyssal Blade Recipe",
+  1275,
+  []
+ ],
+ "abyssal_blade": [
+  "Abyssal Blade",
+  6150,
+  [
+   "basher",
+   "dragon_lance"
+  ]
+ ],
+ "recipe_heavens_halberd": [
+  "Heaven's Halberd Recipe",
+  425,
+  []
+ ],
+ "heavens_halberd": [
+  "Heaven's Halberd",
+  2400,
+  [
+   "ogre_axe",
+   "helm_of_iron_will"
+  ]
+ ],
+ "recipe_skypiercer": [
+  "Skypiercer Recipe",
+  300,
+  []
+ ],
+ "skypiercer": [
+  "Skypiercer",
+  6000,
+  [
+   "heavens_halberd",
+   "sange",
+   "talisman_of_evasion"
+  ]
+ ],
+ "ring_of_aquila": [
+  "Ring of Aquila",
+  0,
+  []
+ ],
+ "tranquil_boots": [
+  "Tranquil Boots",
+  900,
+  [
+   "boots",
+   "wind_lace",
+   "ring_of_regen"
+  ]
+ ],
+ "shadow_amulet": [
+  "Shadow Amulet",
+  900,
+  []
+ ],
+ "recipe_glimmer_cape": [
+  "Glimmer Cape Recipe",
+  800,
+  []
+ ],
+ "glimmer_cape": [
+  "Glimmer Cape",
+  2150,
+  [
+   "shadow_amulet",
+   "shawl"
+  ]
+ ],
+ "river_painter": [
+  "River Vial: Chrome",
+  0,
+  []
+ ],
+ "river_painter2": [
+  "River Vial: Dry",
+  0,
+  []
+ ],
+ "river_painter3": [
+  "River Vial: Slime",
+  0,
+  []
+ ],
+ "river_painter4": [
+  "River Vial: Oil",
+  0,
+  []
+ ],
+ "river_painter5": [
+  "River Vial: Electrified",
+  0,
+  []
+ ],
+ "river_painter6": [
+  "River Vial: Potion",
+  0,
+  []
+ ],
+ "river_painter7": [
+  "River Vial: Blood",
+  0,
+  []
+ ],
+ "mutation_tombstone": [
+  "Tombstone",
+  0,
+  []
+ ],
+ "pocket_tower": [
+  "Pocket Tower",
+  0,
+  []
+ ],
+ "pocket_roshan": [
+  "Pocket Roshan",
+  1000,
+  []
+ ],
+ "keen_optic": [
+  "Keen Optic",
+  0,
+  []
+ ],
+ "grove_bow": [
+  "Grove Bow",
+  0,
+  []
+ ],
+ "quickening_charm": [
+  "Quickening Charm",
+  0,
+  []
+ ],
+ "philosophers_stone": [
+  "Philosopher's Stone",
+  0,
+  []
+ ],
+ "force_boots": [
+  "Force Boots",
+  0,
+  []
+ ],
+ "stygian_desolator": [
+  "Stygian Desolator",
+  0,
+  []
+ ],
+ "phoenix_ash": [
+  "Phoenix Ash",
+  0,
+  []
+ ],
+ "seer_stone": [
+  "Seer Stone",
+  0,
+  []
+ ],
+ "elixer": [
+  "Elixir",
+  0,
+  []
+ ],
+ "vampire_fangs": [
+  "Vampire Fangs",
+  0,
+  []
+ ],
+ "force_field": [
+  "Arcanist's Armor",
+  0,
+  []
+ ],
+ "black_powder_bag": [
+  "Blast Rig",
+  0,
+  []
+ ],
+ "craggy_coat": [
+  "Craggy Coat",
+  0,
+  []
+ ],
+ "greater_faerie_fire": [
+  "Greater Faerie Fire",
+  0,
+  []
+ ],
+ "timeless_relic": [
+  "Timeless Relic",
+  0,
+  []
+ ],
+ "mirror_shield": [
+  "Mirror Shield",
+  0,
+  []
+ ],
+ "ironwood_tree": [
+  "Ironwood Tree",
+  0,
+  []
+ ],
+ "mango_tree": [
+  "Mango Tree",
+  0,
+  []
+ ],
+ "royal_jelly": [
+  "Royal Jelly",
+  0,
+  []
+ ],
+ "pupils_gift": [
+  "Pupil's Gift",
+  0,
+  []
+ ],
+ "tome_of_aghanim": [
+  "Tome of Aghanim",
+  0,
+  []
+ ],
+ "repair_kit": [
+  "Repair Kit",
+  0,
+  []
+ ],
+ "mind_breaker": [
+  "Mind Breaker",
+  0,
+  []
+ ],
+ "third_eye": [
+  "Third Eye",
+  0,
+  []
+ ],
+ "spell_prism": [
+  "Spell Prism",
+  0,
+  []
+ ],
+ "princes_knife": [
+  "Prince's Knife",
+  0,
+  []
+ ],
+ "witless_shako": [
+  "Witless Shako",
+  0,
+  []
+ ],
+ "imp_claw": [
+  "Imp Claw",
+  0,
+  []
+ ],
+ "flicker": [
+  "Flicker",
+  0,
+  []
+ ],
+ "spy_gadget": [
+  "Telescope",
+  0,
+  []
+ ],
+ "spider_legs": [
+  "Spider Legs",
+  0,
+  []
+ ],
+ "helm_of_the_undying": [
+  "Helm of the Undying",
+  0,
+  []
+ ],
+ "vambrace": [
+  "Vambrace",
+  0,
+  []
+ ],
+ "fusion_rune": [
+  "Fusion Rune",
+  0,
+  []
+ ],
+ "ocean_heart": [
+  "Ocean Heart",
+  0,
+  []
+ ],
+ "spark_of_courage": [
+  "Spark of Courage",
+  0,
+  []
+ ],
+ "broom_handle": [
+  "Broom Handle",
+  0,
+  []
+ ],
+ "trusty_shovel": [
+  "Trusty Shovel",
+  0,
+  []
+ ],
+ "nether_shawl": [
+  "Nether Shawl",
+  0,
+  []
+ ],
+ "dragon_scale": [
+  "Dragon Scale",
+  0,
+  []
+ ],
+ "essence_ring": [
+  "Essence Ring",
+  0,
+  []
+ ],
+ "clumsy_net": [
+  "Clumsy Net",
+  0,
+  []
+ ],
+ "enchanted_quiver": [
+  "Enchanted Quiver",
+  0,
+  []
+ ],
+ "ninja_gear": [
+  "Ninja Gear",
+  0,
+  []
+ ],
+ "illusionsts_cape": [
+  "Illusionist's Cape",
+  0,
+  []
+ ],
+ "havoc_hammer": [
+  "Havoc Hammer",
+  0,
+  []
+ ],
+ "panic_button": [
+  "Magic Lamp",
+  0,
+  []
+ ],
+ "apex": [
+  "Apex",
+  0,
+  []
+ ],
+ "ballista": [
+  "Ballista",
+  0,
+  []
+ ],
+ "woodland_striders": [
+  "Woodland Striders",
+  0,
+  []
+ ],
+ "recipe_trident": [
+  "Trident Recipe",
+  1,
+  []
+ ],
+ "demonicon": [
+  "Book of the Dead",
+  0,
+  []
+ ],
+ "fallen_sky": [
+  "Fallen Sky",
+  0,
+  []
+ ],
+ "pirate_hat": [
+  "Pirate Hat",
+  0,
+  []
+ ],
+ "ex_machina": [
+  "Ex Machina",
+  0,
+  []
+ ],
+ "faded_broach": [
+  "Faded Broach",
+  0,
+  []
+ ],
+ "paladin_sword": [
+  "Paladin Sword",
+  0,
+  []
+ ],
+ "minotaur_horn": [
+  "Minotaur Horn",
+  0,
+  []
+ ],
+ "orb_of_destruction": [
+  "Orb of Destruction",
+  0,
+  []
+ ],
+ "the_leveller": [
+  "The Leveller",
+  0,
+  []
+ ],
+ "arcane_ring": [
+  "Arcane Ring",
+  0,
+  []
+ ],
+ "titan_sliver": [
+  "Titan Sliver",
+  0,
+  []
+ ],
+ "chipped_vest": [
+  "Chipped Vest",
+  0,
+  []
+ ],
+ "elven_tunic": [
+  "Elven Tunic",
+  0,
+  []
+ ],
+ "cloak_of_flames": [
+  "Cloak of Flames",
+  0,
+  []
+ ],
+ "trickster_cloak": [
+  "Trickster Cloak",
+  0,
+  []
+ ],
+ "possessed_mask": [
+  "Possessed Mask",
+  0,
+  []
+ ],
+ "penta_edged_sword": [
+  "Penta-Edged Sword",
+  0,
+  []
+ ],
+ "bullwhip": [
+  "Bullwhip",
+  0,
+  []
+ ],
+ "psychic_headband": [
+  "Psychic Headband",
+  0,
+  []
+ ],
+ "ceremonial_robe": [
+  "Ceremonial Robe",
+  0,
+  []
+ ],
+ "quicksilver_amulet": [
+  "Quicksilver Amulet",
+  0,
+  []
+ ],
+ "book_of_shadows": [
+  "Book of Shadows",
+  0,
+  []
+ ],
+ "giants_ring": [
+  "Giant's Ring",
+  0,
+  []
+ ],
+ "stormcrafter": [
+  "Stormcrafter",
+  0,
+  []
+ ],
+ "mysterious_hat": [
+  "Fairy's Trinket",
+  0,
+  []
+ ],
+ "ascetic_cap": [
+  "Ascetic's Cap",
+  0,
+  []
+ ],
+ "misericorde": [
+  "Brigand's Blade",
+  0,
+  []
+ ],
+ "heavy_blade": [
+  "Witchbane",
+  0,
+  []
+ ],
+ "unstable_wand": [
+  "Pig Pole",
+  0,
+  []
+ ],
+ "pogo_stick": [
+  "Tumbler's Toy",
+  0,
+  []
+ ],
+ "paintball": [
+  "Fae Grenade",
+  0,
+  []
+ ],
+ "seeds_of_serenity": [
+  "Seeds of Serenity",
+  0,
+  []
+ ],
+ "lance_of_pursuit": [
+  "Lance of Pursuit",
+  0,
+  []
+ ],
+ "occult_bracelet": [
+  "Occult Bracelet",
+  0,
+  []
+ ],
+ "ogre_seal_totem": [
+  "Ogre Seal Totem",
+  0,
+  []
+ ],
+ "harpoon": [
+  "Harpoon",
+  4700,
+  [
+   "echo_sabre",
+   "dragon_lance"
+  ]
+ ],
+ "defiant_shell": [
+  "Defiant Shell",
+  0,
+  []
+ ],
+ "eye_of_the_vizier": [
+  "Eye of the Vizier",
+  0,
+  []
+ ],
+ "dagger_of_ristul": [
+  "Dagger of Ristul",
+  0,
+  []
+ ],
+ "ofrenda": [
+  "Beloved Memory",
+  0,
+  []
+ ],
+ "ofrenda_shovel": [
+  "Scrying Shovel",
+  0,
+  []
+ ],
+ "ofrenda_pledge": [
+  "Forebearer's Fortune",
+  0,
+  []
+ ],
+ "muertas_gun": [
+  "Mercy & Grace",
+  0,
+  []
+ ],
+ "tier1_token": [
+  "Tier 1 Token",
+  0,
+  []
+ ],
+ "tier2_token": [
+  "Tier 2 Token",
+  0,
+  []
+ ],
+ "tier3_token": [
+  "Tier 3 Token",
+  0,
+  []
+ ],
+ "tier4_token": [
+  "Tier 4 Token",
+  0,
+  []
+ ],
+ "tier5_token": [
+  "Tier 5 Token",
+  0,
+  []
+ ],
+ "vindicators_axe": [
+  "Vindicator's Axe",
+  0,
+  []
+ ],
+ "revenants_brooch": [
+  "Revenant's Brooch",
+  0,
+  []
+ ],
+ "duelist_gloves": [
+  "Duelist Gloves",
+  0,
+  []
+ ],
+ "ancient_guardian": [
+  "Ancient Guardian",
+  0,
+  []
+ ],
+ "safety_bubble": [
+  "Safety Bubble",
+  0,
+  []
+ ],
+ "whisper_of_the_dread": [
+  "Whisper of the Dread",
+  0,
+  []
+ ],
+ "nemesis_curse": [
+  "Nemesis Curse",
+  0,
+  []
+ ],
+ "avianas_feather": [
+  "Aviana's Feather",
+  0,
+  []
+ ],
+ "unwavering_condition": [
+  "Unwavering Condition",
+  0,
+  []
+ ],
+ "dandelion_amulet": [
+  "Dandelion Amulet",
+  0,
+  []
+ ],
+ "martyrs_plate": [
+  "Martyr's Plate",
+  0,
+  []
+ ],
+ "gossamer_cape": [
+  "Gossamer Cape",
+  0,
+  []
+ ],
+ "light_collector": [
+  "Light Collector",
+  0,
+  []
+ ],
+ "rattlecage": [
+  "Rattlecage",
+  0,
+  []
+ ],
+ "doubloon": [
+  "Doubloon",
+  0,
+  []
+ ],
+ "roshans_banner": [
+  "Roshan's Banner",
+  0,
+  []
+ ],
+ "stone_of_recall": [
+  "Stone of Recall",
+  0,
+  []
+ ],
+ "horn_of_battle": [
+  "Horn of Battle",
+  0,
+  []
+ ],
+ "horn_of_battle_greater": [
+  "Greater Horn of Battle",
+  0,
+  []
+ ],
+ "black_grimoire": [
+  "Black Grimoire\\n(Warlock)",
+  0,
+  []
+ ],
+ "grisgris": [
+  "Gris-Gris",
+  0,
+  []
+ ],
+ "enhancement_vast": [
+  "Vast",
+  0,
+  []
+ ],
+ "enhancement_quickened": [
+  "Quickened",
+  0,
+  []
+ ],
+ "enhancement_audacious": [
+  "Audacious",
+  0,
+  []
+ ],
+ "enhancement_mystical": [
+  "Mystical",
+  0,
+  []
+ ],
+ "enhancement_alert": [
+  "Alert",
+  0,
+  []
+ ],
+ "enhancement_brawny": [
+  "Brawny",
+  0,
+  []
+ ],
+ "enhancement_tough": [
+  "Tough",
+  0,
+  []
+ ],
+ "enhancement_feverish": [
+  "Feverish",
+  0,
+  []
+ ],
+ "enhancement_fleetfooted": [
+  "Fleetfooted",
+  0,
+  []
+ ],
+ "enhancement_crude": [
+  "Crude",
+  0,
+  []
+ ],
+ "enhancement_boundless": [
+  "Boundless",
+  0,
+  []
+ ],
+ "enhancement_wise": [
+  "Wise",
+  0,
+  []
+ ],
+ "enhancement_timeless": [
+  "Timeless",
+  0,
+  []
+ ],
+ "enhancement_greedy": [
+  "Greedy",
+  0,
+  []
+ ],
+ "enhancement_vampiric": [
+  "Vampiric",
+  0,
+  []
+ ],
+ "enhancement_keen_eyed": [
+  "Keen-eyed",
+  0,
+  []
+ ],
+ "enhancement_evolved": [
+  "Evolved",
+  0,
+  []
+ ],
+ "enhancement_titanic": [
+  "Titanic",
+  0,
+  []
+ ],
+ "unrelenting_eye": [
+  "Unrelenting Eye",
+  0,
+  []
+ ],
+ "mana_draught": [
+  "Mana Draught",
+  0,
+  []
+ ],
+ "rippers_lash": [
+  "Ripper's Lash",
+  0,
+  []
+ ],
+ "crippling_crossbow": [
+  "Crippling Crossbow",
+  0,
+  []
+ ],
+ "gale_guard": [
+  "Gale Guard",
+  0,
+  []
+ ],
+ "gunpowder_gauntlets": [
+  "Gunpowder Gauntlet",
+  0,
+  []
+ ],
+ "searing_signet": [
+  "Searing Signet",
+  0,
+  []
+ ],
+ "serrated_shiv": [
+  "Serrated Shiv",
+  0,
+  []
+ ],
+ "polliwog_charm": [
+  "Pollywog Charm",
+  0,
+  []
+ ],
+ "magnifying_monocle": [
+  "Magnifying Monocle",
+  0,
+  []
+ ],
+ "pyrrhic_cloak": [
+  "Pyrrhic Cloak",
+  0,
+  []
+ ],
+ "madstone_bundle": [
+  "Madstone Bundle",
+  0,
+  []
+ ],
+ "kobold_cup": [
+  "Kobold Cup",
+  0,
+  []
+ ],
+ "dormant_curio": [
+  "Dormant Curio",
+  0,
+  []
+ ],
+ "sisters_shroud": [
+  "Sister's Shroud",
+  0,
+  []
+ ],
+ "jidi_pollen_bag": [
+  "Jidi Pollen Bag",
+  0,
+  []
+ ],
+ "outworld_staff": [
+  "Outworld Staff",
+  0,
+  []
+ ],
+ "dezun_bloodrite": [
+  "Dezun Bloodrite",
+  0,
+  []
+ ],
+ "giant_maul": [
+  "Giant's Maul",
+  0,
+  []
+ ],
+ "divine_regalia": [
+  "Divine Regalia",
+  0,
+  []
+ ],
+ "divine_regalia_broken": [
+  "Disgraced Regalia",
+  0,
+  []
+ ],
+ "enhancement_fierce": [
+  "Fierce",
+  0,
+  []
+ ],
+ "enhancement_dominant": [
+  "Dominant",
+  0,
+  []
+ ],
+ "enhancement_restorative": [
+  "Restorative",
+  0,
+  []
+ ],
+ "enhancement_thick": [
+  "Thick",
+  0,
+  []
+ ],
+ "enhancement_curious": [
+  "Unleashed",
+  0,
+  []
+ ],
+ "furion_gold_bag": [
+  "Bag of Gold",
+  0,
+  []
+ ],
+ "recipe_specialists_array": [
+  "Specialist's Array Recipe",
+  550,
+  []
+ ],
+ "specialists_array": [
+  "Specialist's Array",
+  2550,
+  [
+   "blade_of_alacrity",
+   "broadsword"
+  ]
+ ],
+ "recipe_hydras_breath": [
+  "Hydra's Breath Recipe",
+  1000,
+  []
+ ],
+ "hydras_breath": [
+  "Hydra's Breath",
+  5900,
+  [
+   "specialists_array",
+   "dragon_lance",
+   "orb_of_venom",
+   ""
+  ]
+ ],
+ "weighted_dice": [
+  "Weighted Dice",
+  0,
+  []
+ ],
+ "ash_legion_shield": [
+  "Ash Legion Shield",
+  0,
+  []
+ ],
+ "riftshadow_prism": [
+  "Riftshadow Prism",
+  0,
+  []
+ ],
+ "metamorphic_mandible": [
+  "Metamorphic Mandible",
+  0,
+  []
+ ],
+ "idol_of_screeauk": [
+  "Idol of Scree'auk",
+  0,
+  []
+ ],
+ "flayers_bota": [
+  "Flayer's Bota",
+  0,
+  []
+ ],
+ "spellslinger": [
+  "Spellslinger",
+  0,
+  []
+ ],
+ "prophets_pendulum": [
+  "Prophet's Pendulum",
+  0,
+  []
+ ],
+ "stonefeather_satchel": [
+  "Stonefeather Satchel",
+  0,
+  []
+ ],
+ "enchanters_bauble": [
+  "Enchanter's Bauble",
+  0,
+  []
+ ],
+ "harmonizer": [
+  "Harmonizer",
+  0,
+  []
+ ],
+ "helm_of_the_hivemind": [
+  "Helm of the Hivemind",
+  0,
+  []
+ ],
+ "claszian_timepiece": [
+  "Claszian Timepiece",
+  0,
+  []
+ ],
+ "brick": [
+  "Brick",
+  0,
+  []
+ ],
+ "balmhook": [
+  "Balmhook",
+  0,
+  []
+ ],
+ "conjurers_catalyst": [
+  "Conjurer's Catalyst",
+  0,
+  []
+ ],
+ "enhancement_vital": [
+  "Vital",
+  0,
+  []
+ ],
+ "enhancement_hulking": [
+  "Hulking",
+  0,
+  []
+ ],
+ "enhancement_manic": [
+  "Manic",
+  0,
+  []
+ ],
+ "foragers_kit": [
+  "Forager's Kit",
+  0,
+  []
+ ],
+ "foragers_health": [
+  "Vital Toadstool",
+  0,
+  []
+ ],
+ "foragers_stats": [
+  "Ironwood Nut",
+  0,
+  []
+ ],
+ "foragers_mana": [
+  "Tomo'kan Ringcap",
+  0,
+  []
+ ],
+ "chasm_stone": [
+  "Chasm Stone",
+  900,
+  []
+ ],
+ "partisans_brand": [
+  "Partisan's Brand",
+  0,
+  []
+ ],
+ "enhancement_nimble": [
+  "Nimble",
+  0,
+  []
+ ],
+ "tidehunter_fish": [
+  "Leviathan's Fish",
+  0,
+  []
+ ],
+ "red_ledger": [
+  "Red Ledger",
+  0,
+  []
+ ],
+ "berserkers_hood": [
+  "Berserker's Hood",
+  0,
+  []
+ ],
+ "vile_phial": [
+  "Vile Phial",
+  0,
+  []
+ ],
+ "nothl_sigil": [
+  "Nothl Sigil",
+  0,
+  []
+ ],
+ "berserkers_sabatons": [
+  "Sabatons of Mordiggian",
+  5950,
+  [
+   "phase_boots",
+   "armlet"
+  ]
+ ],
+ "diffusal_blade_2": [
+  "Diffusal Blade",
+  3850,
+  [
+   "diffusal_blade",
+   "recipe_diffusal_blade"
+  ]
+ ]
+}

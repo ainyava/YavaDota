@@ -1,0 +1,1290 @@
+{
+ "npc_dota_hero_antimage": [
+  "+25% Counterspell Reflected Spell Debuff Duration",
+  "+10% Mana Break Mana Burned As Damage",
+  "+9%/18% Persecutor Min/Max Movement Slow",
+  "+10% Counterspell Magic Resistance",
+  "+125 Blink Cast Range",
+  "+0.8s Mana Void Stun",
+  "-1s Blink Cooldown",
+  "-50s Mana Void Cooldown"
+ ],
+ "npc_dota_hero_axe": [
+  "+3s Culling Blade Kill Buff Bonus Duration",
+  "+8% Movement Speed per active Battle Hunger",
+  "+8 Battle Hunger Damage Per Second",
+  "+10 Berserker's Call Armor",
+  "+15 Strength",
+  "+40 Counter Helix Damage",
+  "+70 Berserker's Call AoE",
+  "+150 Culling Blade Damage"
+ ],
+ "npc_dota_hero_bane": [
+  "+125 Brain Sap Cast Range",
+  "+20% Enfeeble Cast Range Reduction",
+  "+13 Enfeeble Damage Per Second",
+  "+5% Fiend's Grip Max Mana Drain",
+  "-3s Nightmare Cooldown",
+  "+30 Movement Speed",
+  "+275 Brain Sap Damage/Heal",
+  "+3s Fiend's Grip Duration"
+ ],
+ "npc_dota_hero_bloodseeker": [
+  "+200 Health",
+  "+30 Bloodrage Attack Speed",
+  "-0.7% Bloodrage Max Health DPS",
+  "+100 Blood Rite Damage",
+  "+400 Rupture Cast Range",
+  "+15 Agility",
+  "+3.0s Blood Rite Silence Duration",
+  "+15% Max Thirst Move Speed"
+ ],
+ "npc_dota_hero_crystal_maiden": [
+  "+200 Health",
+  "+12 Intelligence",
+  "+100 Frostbite Cast Range",
+  "-4.5s Crystal Nova Cooldown",
+  "+20% Glacial Guard Mana Spent To Barrier",
+  "+45 Freezing Field Damage",
+  "+1.0s Frostbite Duration",
+  "+300 Crystal Nova Damage"
+ ],
+ "npc_dota_hero_drow_ranger": [
+  "-18% Frost Arrows Mana Cost",
+  "+1 Multishot Arrow Per Wave",
+  "+75 Attack Range",
+  "-6s Multishot Cooldown",
+  "50% Gust Self Movement Speed",
+  "+25% Multishot Damage",
+  "+8% Marksmanship Chance",
+  "+2 Multishot Waves"
+ ],
+ "npc_dota_hero_earthshaker": [
+  "+25 Base Damage",
+  "+75 Fissure Damage",
+  "+200 Fissure Range",
+  "+50 Aftershock Damage",
+  "+45 Echo Damage",
+  "+65% Enchant Totem Damage",
+  "-50% Echo Slam Cooldown",
+  "-1.5s Enchant Totem Cooldown"
+ ],
+ "npc_dota_hero_juggernaut": [
+  "-12s Healing Ward Cooldown",
+  "-1.0s Bladeform Stack Gain Interval",
+  "-15s Omnislash Cooldown",
+  "45 Movement Speed During Blade Fury",
+  "+15% Blade Dance Crit Damage",
+  "-3s Blade Fury Cooldown",
+  "+1s Omnislash Duration",
+  "+40% Blade Dance Lifesteal"
+ ],
+ "npc_dota_hero_mirana": [
+  "-2s Starstorm Cooldown",
+  "+150 Leap Distance",
+  "Moonlight Shadow gives +20% Evasion",
+  "+100 Leap Attack Speed",
+  "+150 Starstorm Damage",
+  "+50 Celestial Quiver Damage",
+  "+2 Multishot Sacred Arrows",
+  "-30s Moonlight Shadow Cooldown"
+ ],
+ "npc_dota_hero_nevermore": [
+  "+30 Shadowraze Stack Damage",
+  "+2 Feast of Souls Souls Collected Per Hero",
+  "+1/2% Presence Armor/Resist Reduction",
+  "Feast of Souls Heals 25 HP Per Soul",
+  "+5 Necromastery Max Souls",
+  "+0.5s Requiem Fear and Slow Duration",
+  "Feast of Souls Grants +30% Cast Speed",
+  "Shadowraze Applies Attack Damage"
+ ],
+ "npc_dota_hero_morphling": [
+  "+15% Magic Resistance",
+  "+12s Morph Duration",
+  "+250 Waveform Range",
+  "+75 Attack Range",
+  "-3s Adaptive Strike Cooldown",
+  "+15 Agility",
+  "-40% Waveform Cooldown",
+  "+35 Strength"
+ ],
+ "npc_dota_hero_phantom_lancer": [
+  "+1.0s Spirit Lance Slow Duration",
+  "+125 Doppelganger Cast Range",
+  "+80 Spirit Lance Damage",
+  "+4% Juxtapose Illusion Trigger Chance",
+  "40% Illusion Spirit Lance Damage",
+  "-70% Juxtapose Illusion Damage Taken",
+  "-3s Doppelganger Cooldown",
+  "+2s Illusory Armaments Duration"
+ ],
+ "npc_dota_hero_puck": [
+  "+35 Illusory Orb Damage",
+  "+1.25s Waning Rift Silence Duration",
+  "+2% Puckish Health and Mana Restoration",
+  "+60 Waning Rift Damage",
+  "-2.0s Waning Rift Cooldown",
+  "+200 Initial/Break Dream Coil Damage",
+  "-30s Dream Coil Cooldown",
+  "+350 Waning Rift Radius/Max Distance"
+ ],
+ "npc_dota_hero_pudge": [
+  "+5 Armor",
+  "+10% Rot Slow",
+  "+8% Spell Lifesteal",
+  "+150 Meat Hook Damage",
+  "+0.75s Dismember Duration",
+  "-4s Meat Hook Cooldown",
+  "1.5x Dismember Damage/Heal",
+  "1.5x Flesh Heap and Meat Shield bonuses"
+ ],
+ "npc_dota_hero_razor": [
+  "+0.75s Plasma Field Slow Duration",
+  "+4 Armor",
+  "+6 Static Link Damage Steal",
+  "+12 Strength",
+  "+35% Storm Surge Slow and Damage",
+  "-0.1s Eye of the Storm Strike Interval",
+  "Creates A Second Plasma Field Delayed By 0.8s",
+  "Static Link Steals Attack Speed"
+ ],
+ "npc_dota_hero_sand_king": [
+  "+12% Stinger Slow",
+  "+100 Caustic Finale Radius",
+  "+25 Sand Storm Damage Per Second",
+  "-15s Epicenter Cooldown",
+  "-3s Burrowstrike Cooldown",
+  "+6 Epicenter Pulses",
+  "+125 Stinger Damage",
+  "35% Sand Storm Slow and Blind"
+ ],
+ "npc_dota_hero_storm_spirit": [
+  "+175 Health",
+  "+1.5 Mana Regen",
+  "+60.0/25.0% Overload Attack/Movement Speed Slow",
+  "+60 Static Remnant Damage",
+  "+0.2s Electric Vortex Duration",
+  "-1.25s Static Remnant Cooldown",
+  "2x Overload Attack Bounce",
+  "450 Distance Auto Remnant in Ball Lightning"
+ ],
+ "npc_dota_hero_sven": [
+  "+3.5s Warcry Duration",
+  "+20% God's Strength Slow Resistance",
+  "-12s God's Strength Cooldown",
+  "+25% Great Cleave Damage",
+  "-25% Storm Hammer Cooldown and Mana Cost",
+  "+8 Warcry Armor",
+  "+50% God's Strength Damage",
+  "+1s Storm Hammer Stun Duration"
+ ],
+ "npc_dota_hero_tiny": [
+  "+150 Avalanche Cast Range",
+  "+3 Tree Grab Attacks",
+  "+10 Strength",
+  "+90 Avalanche Damage",
+  "+60 Tree Grab Base Damage",
+  "Toss Requires No Target",
+  "-8s Avalanche Cooldown",
+  "2 Toss Charges"
+ ],
+ "npc_dota_hero_vengefulspirit": [
+  "+150 Nether Swap Enemy Damage",
+  "+100 Magic Missile Cast Range",
+  "-3 Wave of Terror Armor",
+  "+0.3s Magic Missile Stun Duration",
+  "Wave Of Terror Steals 25% Of Reduced Damage And Armor",
+  "-2s Magic Missile Cooldown",
+  "+16% Vengeance Aura Base Damage Bonus",
+  "-18s Nether Swap Cooldown"
+ ],
+ "npc_dota_hero_windrunner": [
+  "+1s Powershot Slow Duration",
+  "+0.75s Windrun Duration",
+  "+40 Tailwind Max Movespeed",
+  "-15% Powershot Reduction",
+  "+0.75s Shackleshot Duration",
+  "-8% Focus Fire Damage Reduction",
+  "Powershot Executes Enemy Heroes Under 16% Max HP",
+  "Focus Fire Kills Advance Cooldown by 16s"
+ ],
+ "npc_dota_hero_zuus": [
+  "+1 Heavenly Jump Target",
+  "+200 Health",
+  "+65 Thundergod's Wrath Damage",
+  "-20% Arc Lightning Mana Cost / Cooldown",
+  "+60 Arc Lightning Damage",
+  "+0.5s Lightning Bolt Ministun",
+  "325 AoE Lightning Bolt",
+  "3 Heavenly Jump Charges"
+ ],
+ "npc_dota_hero_kunkka": [
+  "+1s Admiral's Rum Buff Duration",
+  "Tidebringer applies 60% slow for 1s",
+  "+25% Torrent Damage/Knock Up Duration",
+  "+80 Tidebringer Damage",
+  "-4s Torrent Cooldown",
+  "+80% Tidebringer Cleave Damage",
+  "+75 Spell Area of Effect",
+  "Tidebringer Ignores 25% Armor"
+ ],
+ "npc_dota_hero_lina": [
+  "+100 Light Strike Array Cast Range",
+  "-3s Dragon Slave Cooldown",
+  "+30 Damage",
+  "+110 Light Strike Array Damage",
+  "-20s Laguna Blade Cooldown",
+  "+10/1% Fiery Soul Per Stack",
+  "+1s Slow Burn Duration",
+  "150% Attack Crit On Targets Affected By Slow Burn"
+ ],
+ "npc_dota_hero_lich": [
+  "+10% Frost Shield Damage Reduction",
+  "+125 Frost Blast Radius and Area Damage",
+  "+0.3s Sinister Gaze Duration",
+  "-3.5s Frost Blast Cooldown",
+  "2 Frost Shield Charges",
+  "Chain Frost on Death",
+  "Frost Shield Provides +50 HP Regen",
+  "Chain Frost Unlimited Bounces"
+ ],
+ "npc_dota_hero_lion": [
+  "+10% Mana Drain Slow",
+  "+20 Movement Speed",
+  "-2.0s Hex Cooldown",
+  "+45 Mana Drain Mana Per Second",
+  "+20 Finger of Death Damage Per Kill",
+  "Earth Spike affects a 30 degree cone",
+  "+250 AoE Hex",
+  "+600 Earth Spike cast range/travel distance"
+ ],
+ "npc_dota_hero_shadow_shaman": [
+  "+170 Shackles Total Damage",
+  "+1.75 Mana Regen",
+  "+160 Serpent Wards Attack Range",
+  "Hex Breaks",
+  "+1.5s Shackles Duration",
+  "+50% Serpent Wards Max HP",
+  "+250 Ether Shock Damage",
+  "+1 Ward Attack Targets"
+ ],
+ "npc_dota_hero_slardar": [
+  "+2s Guardian Sprint Duration",
+  "+175 Health",
+  "-1.5s Slithereen Crush Cooldown",
+  "-3 Corrosive Haze Armor",
+  "+125 Slithereen Crush Damage",
+  "+16% Seaborn Sentinel Bonus Attack Damage",
+  "+200 Bash of the Deep Damage",
+  "Corrosive Haze Undispellable"
+ ],
+ "npc_dota_hero_tidehunter": [
+  "+10% Anchor Smash Damage Reduction",
+  "+20% Gush Slow",
+  "+90 Gush Damage",
+  "-15s Ravage Cooldown",
+  "Kraken Shell Cleanse triggers Anchor Smash",
+  "-4 Gush Armor",
+  "+1.0s Ravage Stun Duration",
+  "Anchor Smash affects buildings"
+ ],
+ "npc_dota_hero_witch_doctor": [
+  "-25% Voodoo Restoration Mana Per Second",
+  "+175 Health",
+  "-3.0s Paralyzing Cask Cooldown",
+  "+4s Maledict Duration",
+  "Maledict bursts deal 75% damage in a 800 AoE ",
+  "+1% Target Max Health Voodoo Restoration Heal",
+  "+6 Paralyzing Cask Bounces",
+  "+35 Death Ward Damage"
+ ],
+ "npc_dota_hero_riki": [
+  "+50 Smoke Screen Radius",
+  "+10% Cloak and Dagger Movement Speed",
+  "15% of Riki's Base damage added to Tricks of the Trade",
+  "-3s Smoke Screen Cooldown",
+  "+0.3 Backstab Multiplier",
+  "-1s Blink Strike Cooldown",
+  "-4s Tricks of the Trade Cooldown",
+  "+500 Blink Strike Cast Range"
+ ],
+ "npc_dota_hero_enigma": [
+  "+10 Eidolon Attack Speed",
+  "+40 Black Hole Damage Per Second",
+  "+250 Health",
+  "+100 Event Horizon Radius",
+  "+200 Midnight Pulse Radius",
+  "+25 Eidolon Damage",
+  "+4 Malefice Instances",
+  "+4 Demonic Summoning Eidolons"
+ ],
+ "npc_dota_hero_tinker": [
+  "+1.0s March of the Machines Duration",
+  "+10% Manacost/Manaloss Reduction",
+  "+100 Deploy Turrets Tinker Knockback",
+  "+50 Laser Damage",
+  "+45 Deploy Turrets Missile Damage",
+  "-0.5s Keen Conveyance Channel Time",
+  "300 AoE Laser",
+  "-0.25s Time to Rearm"
+ ],
+ "npc_dota_hero_sniper": [
+  "+50 Take Aim Passive Attack Range",
+  "+30 Headshot Damage",
+  "+45 Attack Speed During Take Aim",
+  "+150 Assassinate Damage",
+  "+2s Take Aim Duration",
+  "+30% Shrapnel Damage",
+  "-30s Shrapnel Charge Restore Time",
+  "+50 Max Headshot Knockback Distance"
+ ],
+ "npc_dota_hero_necrolyte": [
+  "-2.5s Ghost Shroud Cooldown",
+  "+2s Sadist Stack Duration",
+  "+15% Ghost Shroud Movement Slow",
+  "+60 Death Pulse Heal",
+  "+50 Spell Area of Effect",
+  "+20% Heartstopper Regen Reduction",
+  "+0.3 Reaper's Scythe Damage Per Missing HP",
+  "-2.5s Death Pulse Cooldown"
+ ],
+ "npc_dota_hero_warlock": [
+  "+4% Fatal Bonds Damage",
+  "Shadow Word Increases Movespeed by 8%",
+  "+8 Upheaval Attack Speed per second on Allies",
+  "+15 Shadow Word Damage/Heal",
+  "25% Damage Resistance for Chaotic Offering Golems",
+  "+50 Upheaval Damage",
+  "Summons a Golem on death",
+  "+5 Fatal Bonds Targets"
+ ],
+ "npc_dota_hero_beastmaster": [
+  "+4 Armor",
+  "+1.5% Wild Axes Damage Amp Per Stack",
+  "+15 Movespeed to Beastmaster and his summons",
+  "+200 Primal Roar Cast Range",
+  "+30 Damage to Beastmaster and his summons",
+  "+300 Health to Beastmaster and his summons",
+  "No Wild Axes Cooldown",
+  "-20s Primal Roar Cooldown"
+ ],
+ "npc_dota_hero_queenofpain": [
+  "+35 Attack Speed against Shadow Striked units",
+  "+7 Strength",
+  "-1s Shadow Strike Damage Interval",
+  "+35 Damage",
+  "+100 Scream of Pain Damage",
+  "-40s Sonic Wave Cooldown",
+  "-2s Blink Cooldown",
+  "+215 Sonic Wave Damage"
+ ],
+ "npc_dota_hero_venomancer": [
+  "-5s Venomous Gale CD",
+  "15% Poison Sting Health Regen Reduction",
+  "+75 Noxious Plague Spread Radius",
+  "+10% Poison Sting Slow",
+  "Snakebite Undispellable",
+  "-2s Plague Ward Cooldown",
+  "+2% Noxious Plague Max Health Damage",
+  "2.5x Plague Ward HP/Damage"
+ ],
+ "npc_dota_hero_faceless_void": [
+  "+6 Time Dilation DPS Per Cooldown",
+  "+0.5s Time Walk Backtrack Duration",
+  "+35 Time Lock Damage",
+  "+125 Time Walk Range",
+  "+80 Attack Speed during Chronosphere",
+  "-1.0s Time Walk Cooldown",
+  "+20% Backtrack Chance",
+  "+125 Chronosphere AoE"
+ ],
+ "npc_dota_hero_skeleton_king": [
+  "+8% Vampiric Spirit Lifesteal",
+  "+2s Wraithfire Blast Slow Duration",
+  "+0.4s Wraithfire Blast Stun Duration",
+  "+300 Health",
+  "+40 Attack Speed",
+  "+5 Bone Guard Skeletons Spawned",
+  "-2s Mortal Strike Cooldown",
+  "Reincarnation Casts Wraithfire Blast"
+ ],
+ "npc_dota_hero_death_prophet": [
+  "+20 Damage",
+  "+200 Health",
+  "+125 Silence AoE",
+  "-8s Spirit Siphon Replenish Time",
+  "+6 Exorcism Spirits",
+  "+110 Crypt Swarm Damage",
+  "Unslowable During Exorcism",
+  "+1 Witchcraft Spirit"
+ ],
+ "npc_dota_hero_phantom_assassin": [
+  "+0.5s Phantom Strike Duration",
+  "-2.5s Stifling Dagger Cooldown",
+  "+15% Immaterial Evasion",
+  "+20% Stifling Dagger Damage",
+  "+200 Phantom Strike Cast Range",
+  "+60 Phantom Strike Attack Speed",
+  "+10% Coup de Grace chance",
+  "Triple Strike Stifling Dagger"
+ ],
+ "npc_dota_hero_pugna": [
+  "-1s Nether Blast Cooldown",
+  "+200 Health",
+  "+30% Decrepify Movement Speed To Allies",
+  "-3s Life Drain Cooldown",
+  "+50 Life Drain Drain Per Second",
+  "+1.5s Decrepify Duration",
+  "+200 Nether Blast Damage",
+  "+1.9 Nether Ward Damage Per Mana"
+ ],
+ "npc_dota_hero_templar_assassin": [
+  "+1.5s Meld Debuff Duration",
+  "+15% Psionic Trap Slow",
+  "+225 Meld Attack Range",
+  "+3 Psionic Traps",
+  "Refraction Dispels",
+  "+4 Meld Armor Reduction",
+  "0.8s Meld Hit Bash",
+  "+4 Refraction Instances"
+ ],
+ "npc_dota_hero_viper": [
+  "+1s Viper Strike Duration",
+  "+15 Corrosive Skin Damage Per Second",
+  "+20/50 Nethertoxin Min/Max Damage",
+  "+15% Poison Attack Slow / Damage",
+  "+70 Viper Strike DPS",
+  "+0.35 Predator Damage Per Missing Health",
+  "Nethertoxin Radius increases by 25 every 0.5s",
+  "-50% Viper Strike Mana Cost / Cooldown"
+ ],
+ "npc_dota_hero_luna": [
+  "-5% Moon Glaives Damage Reduction",
+  "+0.5s Lucent Beam Ministun",
+  "+1 Lunar Orbit Glaive",
+  "+80 Lucent Beam Damage",
+  "-40.0s Eclipse Cooldown",
+  "1.5x Lunar Orbit Damage / Speed",
+  "+25/50 Lunar Blessing Allied/Self Damage",
+  "Lucent Beam Hits 2 Additional Targets"
+ ],
+ "npc_dota_hero_dragon_knight": [
+  "+12 Damage",
+  "-2s Breathe Fire Cooldown",
+  "+0.3s Dragon Tail Stun",
+  "+300 Health",
+  "+125 Elder Dragon Form Attack Range",
+  "+180 Breathe Fire Damage",
+  "+12 Dragon Blood HP Regen/Armor",
+  "+50% Wyrm's Wrath Bonuses"
+ ],
+ "npc_dota_hero_dazzle": [
+  "+15% Poison Touch Slow",
+  "+100 Shadow Wave Cast Range",
+  "+50 Poison Touch DPS",
+  "+45 Shadow Wave Heal / Damage",
+  "-3s Shallow Grave Cooldown",
+  "-15s Nothl Projection Cooldown",
+  "Poison Touch Undispellable",
+  "+1s Shallow Grave Duration"
+ ],
+ "npc_dota_hero_rattletrap": [
+  "+2.5s Battery Assault Duration",
+  "+75 Hookshot Damage",
+  "-8s Hookshot Cooldown",
+  "+25 Battery Assault Damage",
+  "Rocket Flare True Sight",
+  "+80 Power Cogs Mana Burn",
+  "3 Rocket Flare Charges",
+  "-0.25s Battery Assault Interval"
+ ],
+ "npc_dota_hero_leshrac": [
+  "+1.5 Mana Regen",
+  "+4 Armor",
+  "+80 Lightning Storm Damage",
+  "+10% Damage Reduction during Pulse Nova",
+  "+10 Diabolic Edict Explosions",
+  "+30 Pulse Nova Damage",
+  "Diabolic Edict Hits An Additional Target",
+  "Pulse Nova triggers Lightning Storm"
+ ],
+ "npc_dota_hero_furion": [
+  "-10s Nature's Call Cooldown",
+  "+30 Wrath of Nature Base Damage",
+  "+50 Treant Movement Speed",
+  "+300 Health",
+  "-20s Wrath of Nature Cooldown",
+  "+2 Nature's Call Treants",
+  "Removed Teleportation Cooldown",
+  "3x Treant HP/Damage"
+ ],
+ "npc_dota_hero_life_stealer": [
+  "+4 All Attributes",
+  "+15 Movement Speed",
+  "+175 Infest Damage",
+  "50 Attack Speed on Open Wounds Target",
+  "+12% Infest Target Movespeed/Health",
+  "+25% Open Wounds Lifesteal",
+  "+1.0% Feast Heal and Damage",
+  "+1.0s Rage Duration"
+ ],
+ "npc_dota_hero_dark_seer": [
+  "+15% Wall of Replica Illusion Damage",
+  "+4 Armor",
+  "-4s Vacuum Cooldown",
+  "-1.5s Surge Cooldown",
+  "-40s Wall of Replica Cooldown",
+  "+50 Ion Shell Damage",
+  "2 Ion Shell Charges ",
+  "350 AoE Surge"
+ ],
+ "npc_dota_hero_clinkz": [
+  "+1.0s Strafe Duration",
+  "-4s Skeleton Walk Cooldown",
+  "+50 Attack Range",
+  "+300 Death Pact Bonus Health",
+  "+40 Strafe Attack Speed",
+  "+2 Skeleton Walk Skeletons",
+  "-9s Strafe Cooldown",
+  "Searing Arrows Multishot"
+ ],
+ "npc_dota_hero_omniknight": [
+  "+200 Repel Cast Range",
+  "+30 Base Damage",
+  "-0.5s Hammer of Purity Cooldown",
+  "-20s Guardian Angel Cooldown",
+  "+150 Degen Aura Radius",
+  "-3s Purification Cooldown",
+  "+160 Purification Damage/Heal",
+  "+75% Hammer of Purity Bonus Base Damage"
+ ],
+ "npc_dota_hero_enchantress": [
+  "+5 Armor for Enchantress and her units",
+  "+30 Movespeed during Nature's Attendants",
+  "+30 Attack Speed for Enchantress and her units",
+  "+8 Nature's Attendants Heal",
+  "+9 Nature's Attendants Wisps",
+  "+200 Health / +30 Damage for Enchantress and her units",
+  "+6.5% Impetus Damage",
+  "+80 Untouchable Attack Slow"
+ ],
+ "npc_dota_hero_huskar": [
+  "+0.75s Inner Fire Duration",
+  "+2s Life Break Slow Duration",
+  "+5 Burning Spear Burn Damage",
+  "+12% Lifesteal",
+  "+30% Berserker's Blood Regen",
+  "-5s Life Break Cooldown",
+  "+6s Burning Spear Duration",
+  "+22% Life Break Damage"
+ ],
+ "npc_dota_hero_night_stalker": [
+  "-1s Void Cooldown",
+  "+15 Crippling Fear DPS",
+  "+25 Dark Ascension Damage",
+  "20% Hunter in the Night Status Resistance",
+  "+75 Crippling Fear Radius",
+  "+15 Strength",
+  "+100 Midnight Feast Lifesteal",
+  "-35s Dark Ascension Cooldown"
+ ],
+ "npc_dota_hero_broodmother": [
+  "+80 Spawn Spiderlings Damage",
+  "+20% Insatiable Hunger Lifesteal",
+  "+5 Incapacitating Bite Attack Bonus",
+  "+15% Incapacitating Bite Slow/Miss Chance",
+  "-6s Spin Web Charge Restore Time",
+  "+350 Spiderlings Health",
+  "-0.15s BAT during Insatiable Hunger",
+  "+7% Spin Web Move Speed and Ignore Speed Limit"
+ ],
+ "npc_dota_hero_bounty_hunter": [
+  "+0.35s Shuriken Toss Slow",
+  "+30 Damage",
+  "-20% Damage Taken in Shadow Walk",
+  "+50 Track Gold",
+  "+160 Shuriken Toss Damage",
+  "+50 Jinada Gold Steal",
+  "Track Grants Shared Vision",
+  "No Cooldown on Jinada"
+ ],
+ "npc_dota_hero_weaver": [
+  "+50 Shukuchi Movement Speed",
+  "+5% Threads of Fate Damage Per Thread",
+  "+90 Shukuchi Damage",
+  "+1 Swarm Pip Health",
+  "+60 Bonus Damage On Geminate",
+  "+0.5 Swarm Armor Reduction Per Attack",
+  "-3s Shukuchi Cooldown",
+  "+1 Geminate Attack"
+ ],
+ "npc_dota_hero_jakiro": [
+  "+30 Liquid Fire Attack Speed Slow",
+  "+100 Ice Path Damage",
+  "+175 Attack Range",
+  "-3.5s Dual Breath Cooldown",
+  "+0.4s Ice Path Stun Duration",
+  "+25 Macropyre Damage",
+  "+100% Dual Breath Damage and Range",
+  "+3.5% Liquid Frost and Fire Max Health Damage"
+ ],
+ "npc_dota_hero_batrider": [
+  "+5% Firefly Max Movement Speed Bonus",
+  "+1s Smoldering Resin Duration",
+  "+30 Firefly Damage Per Second",
+  "+2% Sticky Napalm Movement Slow Per Stack",
+  "Attacks apply 1 Stack of Sticky Napalm",
+  "-6s Flamebreak Cooldown",
+  "+0.75s Flaming Lasso Duration",
+  "Flamebreak applies 3 Sticky Napalm Stacks"
+ ],
+ "npc_dota_hero_chen": [
+  "+75 Penitence Damage",
+  "Anointed Zealot gains +25% Health/Damage",
+  "+12% Zealot Controlled Unit Damage/Spell Amp",
+  "+15% Penitence Slow",
+  "+15% Divine Favor Heal Amplification",
+  "+1300 Zealot Controlled Unit Minimum Health",
+  "Hand of God applies a Strong Dispel",
+  "Hand of God Fully Heals Chen and His Creeps"
+ ],
+ "npc_dota_hero_spectre": [
+  "-3s Spectral Dagger Cooldown",
+  "+10 Desolate Damage",
+  "+0.75s Shadow Step Duration",
+  "+80 Spectral Dagger Damage",
+  "+300 Health",
+  "+12% Spectral Dagger Slow/Bonus",
+  "+12% All Spectre Illusion Damage",
+  "+4% Dispersion"
+ ],
+ "npc_dota_hero_doom_bringer": [
+  "+10% Magic Resistance",
+  "+0.2s Infernal Blade Stun Duration",
+  "+7% Scorched Earth Movement Speed",
+  "+1.5% Infernal Blade Max HP As Damage",
+  "-10s Doom Cooldown",
+  "+66 Damage",
+  "Doom applies Mute",
+  "Permanent Scorched Earth with 66 Damage"
+ ],
+ "npc_dota_hero_ancient_apparition": [
+  "+300 Chilling Touch Attack Range",
+  "+150 Cold Feet Break Distance",
+  "Bone Chill Slows by 2%",
+  "+65 Chilling Touch Damage",
+  "+4s Ice Blast Frostbitten Duration",
+  "Cold Feet Leashes",
+  "450 AoE Cold Feet",
+  "+4% Ice Blast Kill Threshold"
+ ],
+ "npc_dota_hero_ursa": [
+  "+9s Fury Swipes Reset Time",
+  "+1.75 Mana Regen",
+  "+0.5% Maul Health As Damage",
+  "+25% Enrage Status Resistance",
+  "+300 Earthshock Radius",
+  "+6 Fury Swipes Damage",
+  "Earthshock has 2 Charges",
+  "+3 Overpower Attacks"
+ ],
+ "npc_dota_hero_spirit_breaker": [
+  "+500 Night Vision",
+  "+4 Armor",
+  "-3s Bulldoze Cooldown",
+  "+50 Charge of Darkness Bonus Speed",
+  "+8%/+2% Empowering Haste Movespeed Bonus",
+  "Bulldoze 375 All Damage Barrier",
+  "+20% Greater Bash Damage",
+  "-4s Charge of Darkness Cooldown"
+ ],
+ "npc_dota_hero_gyrocopter": [
+  "+25% Homing Missile Damage",
+  "+175 Health",
+  "+0.3s Homing Missile Stun Duration",
+  "-10s Call Down Cooldown",
+  "+3 Flak Cannon Attacks",
+  "+14 Rocket Barrage Damage",
+  "-6s Flak Cannon Cooldown",
+  "2x Afterburner Movespeed"
+ ],
+ "npc_dota_hero_alchemist": [
+  "+1% Corrosive Weaponry Slow / Damage Reduction Per Stack",
+  "+150 Unstable Concoction Radius",
+  "+1 Acid Spray Armor Reduction",
+  "Greevil's Greed provides +3 Damage per stack",
+  "-0.1s Chemical Rage Base Attack Time",
+  "+400 Unstable Concoction Max Damage",
+  "+50 Chemical Rage Movement Speed",
+  "+50 Chemical Rage Regeneration"
+ ],
+ "npc_dota_hero_invoker": [
+  "+40 Ice Wall DPS",
+  "-5s Tornado Cooldown",
+  "+25 Alacrity Damage/Speed",
+  "-6s Cold Snap Cooldown",
+  "2x Quas/Wex/Exort Active Bonuses",
+  "+50% Forged Spirit Armor Reduction",
+  "Radial Deafening Blast",
+  "+2 Chaos Meteors"
+ ],
+ "npc_dota_hero_silencer": [
+  "+25 Attack Speed",
+  "+7% Suffer In Silence Silenced Target Damage",
+  "-15s Global Silence Cooldown",
+  "+2s/+1s Arcane Curse Base/Penalty Duration",
+  "+40s Glaives of Wisdom Int Steal Duration",
+  "250 AoE Last Word",
+  "+30% Glaives of Wisdom Damage",
+  "+2s Global Silence Duration"
+ ],
+ "npc_dota_hero_obsidian_destroyer": [
+  "+100 Astral Imprisonment Cast Range",
+  "+200 Mana",
+  "+5% Essence Flux Mana Restored",
+  "+0.8% of Current Mana as Movement Speed",
+  "-7s Objurgation Cooldown",
+  "+12% Astral Imprisonment Mana Capacity Steal",
+  "+1.5% Arcane Orb Damage",
+  "-60s Sanity's Eclipse Cooldown"
+ ],
+ "npc_dota_hero_lycan": [
+  "+3 Howl Armor Reduction",
+  "+14 Wolves Damage",
+  "+375 Summon Wolves Health",
+  "-15s Shapeshift Cooldown",
+  "+7s Shapeshift Duration",
+  "+2% Pack Hunter Bonus Damage Per Stack",
+  "-25% Summon Wolves BAT",
+  "Howl Reduces Total Attack Damage"
+ ],
+ "npc_dota_hero_brewmaster": [
+  "+10 Brewlings Base Damage",
+  "+2/1s Drunken Brawler Brew Up / Extend Duration",
+  "+40% Cinder Brew Damage/Duration",
+  "+600 Brewlings Health",
+  "-12s Primal Split Cooldown",
+  "+110 Attack Speed",
+  "1.5x Drunken Brawler Stance Bonuses",
+  "Cinder Brew applies Fear when ignited"
+ ],
+ "npc_dota_hero_shadow_demon": [
+  "+15% Shadow Poison Damage",
+  "+8 Strength",
+  "+20 Movement Speed",
+  "-1s Shadow Poison Cooldown",
+  "+15% Disseminate Shared Damage",
+  "-20s Demonic Purge Cooldown",
+  "Demonic Purge Applies Shadow Poison",
+  "2 Charges of Disruption"
+ ],
+ "npc_dota_hero_lone_druid": [
+  "+5s True Form Duration",
+  "+20 Entangle Root Damage Per Second",
+  "-4s Savage Roar Cooldown",
+  "+12 Agility",
+  "+125 Savage Roar Radius",
+  "+55 Attack Speed",
+  "True Form provides 70% Slow Resistance",
+  "+0.6s Entangle Root Duration"
+ ],
+ "npc_dota_hero_chaos_knight": [
+  "+30% Chaos Strike Lifesteal",
+  "+225 Reality Rift Pull Distance",
+  "-3s Chaos Bolt Cooldown",
+  "+10 Strength",
+  "+0.6 Min/Max Chaos Bolt Duration",
+  "Reality Rift Pierces Spell Immunity",
+  "+10% Chaos Strike Chance",
+  "-125% Phantasm Illusion Incoming Damage"
+ ],
+ "npc_dota_hero_meepo": [
+  "+6 Strength",
+  "-1.5s Earthbind Cooldown",
+  "+15% Evasion",
+  "+40 Poof Damage",
+  "Earthbind grants True Strike on Targets",
+  "+6 Ransack Health Steal",
+  "+400 Health",
+  "-.75s Poof Cast Duration"
+ ],
+ "npc_dota_hero_treant": [
+  "+3s Living Armor Duration",
+  "+50 Base Damage",
+  "+10% Leech Seed Damage to Healing",
+  "+25 Nature's Grasp Damage",
+  "+20 Living Armor Damage Block",
+  "+80 Leech Seed Bonus Damage",
+  "-5s Leech Seed Cooldown",
+  "450 AoE Living Armor"
+ ],
+ "npc_dota_hero_ogre_magi": [
+  "+10 Ignite Burn Damage",
+  "+3/0.01 Dumb Luck Mana/Mana Regen Per Strength",
+  "+80 Damage",
+  "+20/35 Bloodlust / Self Attack Speed",
+  "+25 Strength",
+  "+125 Fireblast Damage",
+  "17% Fireblast chance on attack",
+  "+10% Multicast Chance"
+ ],
+ "npc_dota_hero_undying": [
+  "+30 Decay Damage",
+  "-15s Tombstone Cooldown",
+  "+12 Soul Rip Damage/Heal",
+  "+20 Zombie Damage",
+  "-2s Decay Cooldown",
+  "+4 Tombstone Pip Health",
+  "+50% Flesh Golem Strength Bonus",
+  "Tombstone On Death"
+ ],
+ "npc_dota_hero_rubick": [
+  "-2s Telekinesis Cooldown",
+  "+200 Health",
+  "-40% Stolen Spells Mana Cost",
+  "-4s Fade Bolt Cooldown",
+  "+12% Fade Bolt Damage Reduction",
+  "Telekinesis Landing Deals 300 Damage",
+  "1.5x Curiosity Bonuses",
+  "+30% Spell Amp For Stolen Spells",
+  "rubick hidden3",
+  "rubick hidden4",
+  "rubick hidden5"
+ ],
+ "npc_dota_hero_disruptor": [
+  "+20 Movement Speed",
+  "+15 Thunder Strike Damage per Strike",
+  "+15%/300 Glimpse Distance To Damage/Max",
+  "+60 Static Storm Max DPS",
+  "+1s Kinetic Field Duration",
+  "+75 Static Storm Radius",
+  "2 Glimpse Charges",
+  "+6 Thunder Strike Strikes"
+ ],
+ "npc_dota_hero_nyx_assassin": [
+  "+25% Spiked Carapace Damage Reflect",
+  "+0.2s Impale Stun Duration",
+  "+50 Vendetta Damage",
+  "-2s Mind Flare Cooldown",
+  "+0.6s Spiked Carapace Stun Duration",
+  "+140 Impale Damage",
+  "Permanent 2x Scarab Metabolism",
+  "+80 Agility"
+ ],
+ "npc_dota_hero_naga_siren": [
+  "+125 Reel In Pull Speed",
+  "+30% Rip Tide Damage",
+  "+10% Mirror Image Damage",
+  "+3% Eelskin Evasion Per Naga",
+  "-25s Song of the Siren Cooldown",
+  "-6s Mirror Image Cooldown",
+  "+1 Mirror Image Illusion",
+  "+25 Agility"
+ ],
+ "npc_dota_hero_keeper_of_the_light": [
+  "+40% Blinding Light Miss",
+  "-2s Illuminate Cooldown",
+  "+25% Spirit Form Bright Speed Bonus",
+  "+90 Blinding Light Damage",
+  "+15s Spirit Form Duration",
+  "+8% Solar Bind Magic Resistance Reduction",
+  "Chakra Magic Strong Dispels",
+  "+175 Illuminate Damage"
+ ],
+ "npc_dota_hero_wisp": [
+  "+1s Overcharge Duration",
+  "+8 Strength",
+  "+5% Tether Movement Speed",
+  "+40% Spirits Damage",
+  "+0.2% Overcharge Max HP Regen Bonus",
+  "-30s Relocate Cooldown",
+  "-2.0s Relocate Cast Delay",
+  "Attack Tethered Ally's Target (50% damage)"
+ ],
+ "npc_dota_hero_visage": [
+  "-1s Soul Assumption Cooldown",
+  "+6 Visage and Familiars Base Damage",
+  "+2s Grave Chill Duration",
+  "Soul Assumption Hits 3 Targets",
+  "+30 Soul Assumption Damage Per Charge",
+  "+1 Armor Corruption to Visage and Familiars",
+  "-2s Gravekeeper's Cloak Recovery Time",
+  "+1 Familiar"
+ ],
+ "npc_dota_hero_slark": [
+  "-0.75s Dark Pact Cooldown",
+  "+0.5s Pounce Leash",
+  "+70 Dark Pact Damage",
+  "+30 Shadow Dance Regen",
+  "+20s Essence Shift Duration",
+  "+100 Shadow Dance Attack Speed",
+  "+1.25s Shadow Dance Duration",
+  "+1 Agility gain/stolen per Essence Shift Stack"
+ ],
+ "npc_dota_hero_medusa": [
+  "+0.4s Gorgon's Grasp Duration",
+  "+12% Stone Gaze Bonus Physical Damage",
+  "+50 Gorgon's Grasp Initial Radius",
+  "-4s Mystic Snake Cooldown",
+  "+40% Mystic Snake Damage / Mana Gain",
+  "+12% Split Shot Outgoing Damage",
+  "+3s Stone Gaze Duration",
+  "+40 Intelligence"
+ ],
+ "npc_dota_hero_troll_warlord": [
+  "+2.5s Whirling Axes Debuff Duration",
+  "+20 Berserker's Rage Movement Speed",
+  "+4 Fervor Attack Speed",
+  "+1s Battle Trance Duration",
+  "Allies Receive Battle Trance Attack Speed",
+  "+160 Whirling Axes Damage",
+  "Whirling Axes Pierce Magic Immunity",
+  "Battle Trance Strong Dispels"
+ ],
+ "npc_dota_hero_centaur": [
+  "+4.5 Health Regen",
+  "+15 Movement Speed",
+  "+10 Strength",
+  "+25% Double Edge Strength Damage",
+  "+45 Retaliate Damage",
+  "-30s Stampede Cooldown",
+  "Gains Retaliate Aura",
+  "+1.0s Hoof Stomp Duration"
+ ],
+ "npc_dota_hero_magnataur": [
+  "+1.5 Mana Regen",
+  "+1.25s Skewer Slow Duration",
+  "+14 All Attributes per hero hit with Reverse Polarity",
+  "-5s Skewer Cooldown",
+  "+125 Shockwave Damage",
+  "+15% Skewer Damage Per Distance Travelled",
+  "Shockwave Returns to Magnus",
+  "+0.8s Reverse Polarity Stun Duration"
+ ],
+ "npc_dota_hero_shredder": [
+  "+0.25 Reactive Armor Regeneration Per Stack",
+  "+1.5 Mana Regen",
+  "+2% Whirling Death Stat Loss",
+  "+6 Max / +1 Hero Attack Reactive Armor Stacks",
+  "Exposure Therapy Heals for 12 HP Per Tree Destroyed",
+  "+6% Chakram Slow",
+  "+65 Whirling Death Tree Bonus Damage",
+  "+75% Timber Chain Range/Projectile Speed"
+ ],
+ "npc_dota_hero_bristleback": [
+  "+25 Attack Speed",
+  "+1.5 Mana Regen",
+  "+250 Goo Cast Range",
+  "+8%/4% Bristleback Back/Side Damage Reduction",
+  "+25 Health Regen",
+  "+20 Quill Stack Damage",
+  "-35 Bristleback Damage Threshold",
+  "+18 Warpath Damage Per Stack"
+ ],
+ "npc_dota_hero_tusk": [
+  "+2s Tag Team Duration",
+  "+0.75s Walrus Punch Stun Duration",
+  "+325 Health",
+  "+120 Snowball Damage",
+  "-6s Snowball Cooldown",
+  "+75% Walrus Punch Crit",
+  "Ice Shards slow by 50% and deal 110 DPS",
+  "12% Chance Walrus Punch"
+ ],
+ "npc_dota_hero_skywrath_mage": [
+  "+5 Shield Of The Scion Barrier",
+  "+125 Arcane Bolt Cast Range",
+  "-5s Ancient Seal Cooldown",
+  "+25% Concussive Shot Slow",
+  "Global Concussive Shot",
+  "+8% Ancient Seal Increased Magic Damage",
+  "+1.5x Arcane Bolt Int Multiplier",
+  "+350 Mystic Flare Damage"
+ ],
+ "npc_dota_hero_abaddon": [
+  "+20 Curse of Avernus DPS",
+  "+125 Mist Coil Cast Range",
+  "+10% Withering Mist Health Restoration Reduction",
+  "-10s Borrowed Time Cooldown",
+  "+80 Aphotic Shield Barrier Amount",
+  "+2s Borrowed Time Duration",
+  "+50 Curse of Avernus Attack Speed Bonus",
+  "2 Aphotic Shield Charges"
+ ],
+ "npc_dota_hero_elder_titan": [
+  "+40% Cleave",
+  "+65 Echo Stomp Damage",
+  "+3.5% Astral Spirit Bonus Move Speed Per Hero",
+  "+210 Echo Stomp Wake Damage",
+  "+30 Astral Spirit Bonus Damage per Hero",
+  "+150 Natural Order Radius",
+  "-60s Earth Splitter Cooldown",
+  "40% of Bonus Movement Speed as Attack Speed"
+ ],
+ "npc_dota_hero_legion_commander": [
+  "+30 Overwhelming Odds Attack Speed",
+  "+1 Outfight Them! Armor",
+  "+40 Press The Attack HP Regen",
+  "+35 Overwhelming Odds Damage per Hero",
+  "+0.75s Duel Duration",
+  "-1 Moment of Courage Attacks To Trigger",
+  "Moment of Courage Has a 180% Critical Strike",
+  "Duel Advances Cooldown by 25s On Victory"
+ ],
+ "npc_dota_hero_ember_spirit": [
+  "+12 Damage",
+  "+165 Flame Guard Barrier Amount",
+  "+70% Flame Guard Damage Per Second",
+  "+0.8s Searing Chains Duration",
+  "+45 Sleight of Fist Hero Damage",
+  "+50 Searing Chains Damage",
+  "2 Sleight of Fist Charges",
+  "-12s Remnant Charge Restore Time"
+ ],
+ "npc_dota_hero_earth_spirit": [
+  "-2.0s Boulder Smash Cooldown",
+  "+150 Rolling Boulder Distance",
+  "+0.4s Rolling Boulder Stun Duration",
+  "+80 Boulder Smash Damage",
+  "+35 Magnetize Damage Per Second",
+  "+225 Geomagnetic Grip Remnant Damage",
+  "Earth Spirit Magnetizes himself",
+  "+250% Rolling Boulder Damage from Strength"
+ ],
+ "npc_dota_hero_terrorblade": [
+  "+1s Reflection Duration",
+  "-2s Conjure Image Cooldown",
+  "-10s Metamorphosis Cooldown",
+  "-25% Sunder Minimum HP Swap",
+  "+10 All Attributes",
+  "+8s Conjure Image Duration",
+  "-30s Sunder Cooldown",
+  "+30s Metamorphosis Duration"
+ ],
+ "npc_dota_hero_phoenix": [
+  "+25% Icarus Dive Slow",
+  "+1% Dying Light Missing Health as Damage",
+  "+20 Fire Spirits Damage Per Second",
+  "+25 Health Regen",
+  "+1.25% Max Health Sun Ray Damage",
+  "+0.6s Supernova Stun Duration",
+  "+2 Supernova Pip Health",
+  "+1000 Icarus Dive Cast Range"
+ ],
+ "npc_dota_hero_oracle": [
+  "+0.5s Fortune's End Duration",
+  "+8 Armor False Promise",
+  "+100 Fortune's End Radius",
+  "+25% Purifying Flames Enemy Damage",
+  "-20s False Promise Cooldown",
+  "-1s Purifying Flames Cooldown",
+  "Fortune's End constantly Dispels",
+  "+1.5s False Promise Duration"
+ ],
+ "npc_dota_hero_techies": [
+  "+1 Proximity Mines Max Charges",
+  "+150 Mana",
+  "+175 Blast Off! Damage",
+  "+25% Reactive Tazer Buff and Disarm Duration",
+  "+160 Sticky Bomb Damage",
+  "-15s Blast Off! Cooldown",
+  "+253 Damage",
+  "Sticky Bomb 1.5s Stun on Explosion"
+ ],
+ "npc_dota_hero_winter_wyvern": [
+  "+15 Cold Embrace Base Heal Per Second",
+  "+30 Damage",
+  "+3s Arctic Burn Debuff Duration",
+  "+175 Splinter Blast Shatter Radius",
+  "+10% Arctic Burn Slow",
+  "+90 Splinter Blast Damage",
+  "+60 Winter's Curse Attack Speed ",
+  "Splinter Blast 1s Stun"
+ ],
+ "npc_dota_hero_arc_warden": [
+  "+200 Flux Cast Range",
+  "+200 Health",
+  "+20% Flux Slow",
+  "+25 Magnetic Field Attack Speed",
+  "+30s Spark Wraith Duration",
+  "+7 All Attributes",
+  "-4s Magnetic Field Cooldown",
+  "+240 Spark Wraith Damage"
+ ],
+ "npc_dota_hero_abyssal_underlord": [
+  "+5% Invading Force Movement Bonus/Barrier",
+  "+15s Atrophy Aura Duration",
+  "Pit of Malice Slows by 20%",
+  "-5s Firestorm Cooldown",
+  "+0.6% Firestorm Burn Damage",
+  "+10% Atrophy Aura Attack Damage Reduction/Gain",
+  "+0.4s Pit of Malice Root",
+  "160 DPS in 700 Radius Around Fiend's Gate"
+ ],
+ "npc_dota_hero_monkey_king": [
+  "+200 Tree Dance Cast Range",
+  "+0.25s Boundless Strike Stun Duration",
+  "0 Cooldown Primal Spring",
+  "+110 Jingu Mastery Damage",
+  "Jingu Mastery Undispellable",
+  "+60% Boundless Strike Critical Damage",
+  "-1 Jingu Mastery Required Hits",
+  "Additional Wukong's Command Ring"
+ ],
+ "npc_dota_hero_pangolier": [
+  "+2 Lucky Shot Armor Reduction",
+  "+200 Swashbuckle Slash Range",
+  "-2s Swashbuckle Cooldown",
+  "+125 Shield Crash Barrier",
+  "+2s Rolling Thunder Duration",
+  "-1.5s Shield Crash Cooldown",
+  "+20% Attack Damage as Swashbuckle Damage",
+  "-15s Rolling Thunder Cooldown"
+ ],
+ "npc_dota_hero_dark_willow": [
+  "+1.0s Bedlam Duration",
+  "+12 Intelligence",
+  "+30 Bedlam Damage",
+  "-20s Terrorize Cooldown",
+  "+1.5s Shadow Realm Duration",
+  "-7s Bramble Maze CD",
+  "+2 Bedlam Attack Targets",
+  "500 Terrorize Impact Damage"
+ ],
+ "npc_dota_hero_grimstroke": [
+  "+65 Phantom's Embrace DPS",
+  "-4s Ink Swell Cooldown",
+  "+25.0% Soulbind Spell Damage",
+  "+15% Ink Swell Movement Speed",
+  "+70% Stroke of Fate Damage",
+  "+1 Phantom Pip Health",
+  "+150 Ink Swell Radius",
+  "+70% Stroke of Fate Speed and Travel Range"
+ ],
+ "npc_dota_hero_mars": [
+  "+10%/+5% Bulwark Front/Side Damage Reduction",
+  "+1.5 Mana Regen",
+  "-1.5s God's Rebuke Cooldown",
+  "+100 Spear Of Mars Damage",
+  "+70 Arena Of Blood Spear Damage",
+  "+0.5s Spear of Mars Stun",
+  "God's Rebuke +65% Crit",
+  "Arena Of Blood Grants Team +180 HP Regen"
+ ],
+ "npc_dota_hero_void_spirit": [
+  "+1.5 Mana Regen",
+  "+40 Resonant Pulse Damage",
+  "+20% Resonant Pulse Barrier",
+  "+65 Aether Remnant Damage",
+  "Outer Dissimilate Ring",
+  "-3s Astral Step Charge Restore Time",
+  "140% Astral Step Crit",
+  "Dissimilate Roots for 2s"
+ ],
+ "npc_dota_hero_snapfire": [
+  "+70 Scatterblast Damage",
+  "+30 Mortimer Kisses Burn DPS",
+  "+2 Lil' Shredder Attacks",
+  "+125 Cast Range",
+  "+2 Lil' Shredder Targets",
+  "+1.0s Scatterblast Base Slow and Knockback",
+  "+60% Lil' Shredder Attack Damage",
+  "+6 Mortimer Kisses Launched"
+ ],
+ "npc_dota_hero_hoodwink": [
+  "+50 Bushwhack Damage",
+  "+200 Health",
+  "+1 Scurry Ability Charge",
+  "+15 Agility",
+  "Sharpshooter Provides Vision While Charging",
+  "+2 Acorn Shot Bounces",
+  "+350 Sharpshooter Max Damage",
+  "2 Acorn Shot Charges"
+ ],
+ "npc_dota_hero_dawnbreaker": [
+  "+20% Luminosity Critical Strike Damage",
+  "Celestial Hammer Trail Grants Movement Speed to Allies",
+  "+40% Celestial Hammer Trail/Hammer Damage",
+  "-20s Solar Guardian Cooldown",
+  "+150 Solar Guardian Radius",
+  "-1 Luminosity Attacks Required",
+  "-4s Starbreaker Cooldown",
+  "+80% Celestial Hammer Cast Range/Speed"
+ ],
+ "npc_dota_hero_marci": [
+  "+1.5s Dispose Slow Duration",
+  "+50 Rebound Landing Radius",
+  "+115 Dispose Damage",
+  "+12% Bodyguard Damage",
+  "+0.75s Rebound Stun Duration",
+  "+15% Unleash Movement Speed",
+  "Unleash Duration Extended By 6s On Kill",
+  "Bodyguard Strong Dispels"
+ ],
+ "npc_dota_hero_primal_beast": [
+  "+25 Damage",
+  "+25% Magic Resistance During Trample",
+  "-5s Trample Cooldown",
+  "+6 Uproar Armor Per Stack",
+  "+20% Trample Attack Multiplier",
+  "Basic Self-Dispel on Uproar Cast",
+  "Colossal 2x Bonuses During Trample",
+  "+67% Pulverize Duration"
+ ],
+ "npc_dota_hero_muerta": [
+  "+300 Dead Shot Cast Range",
+  "+20 Attack Speed",
+  "The Calling summons 2 additional revenants",
+  "+15 Intelligence",
+  "+2s Pierce the Veil Duration",
+  "+20% The Calling Movement Slow",
+  "+15% Gunslinger Chance",
+  "2 Dead Shot Charges"
+ ],
+ "npc_dota_hero_ringmaster": [
+  "+1 Impalement Arts Charge",
+  "+75 Tame the Beasts Radius",
+  "Impalement Arts Penetrates One Target",
+  "Debuff Immunity While Channeling Tame the Beasts",
+  "+2s Impalement Arts Bleed and Slow Duration",
+  "+75/+300 Tame the Beasts Min/Max Damage",
+  "+150 Wheel of Wonder Radius and Range",
+  "Escape Act Grants Strong Dispel and Flying",
+  "Dark Carnival Barker",
+  "Funhouse Mirror",
+  "Strongman Tonic",
+  "Whoopee Cushion",
+  "Unicycle"
+ ],
+ "npc_dota_hero_kez": [
+  "+6% Switch Discipline Swap Bonuses",
+  "+50 Raptor Dance Radius",
+  "+2.0s Falcon Rush Duration",
+  "+1 Raptor Dance Strike",
+  "+3.5% Kazurai Katana Damage Per Second",
+  "40 Bonus Attack Speed During Falcon Rush",
+  "+80% Shodo Sai Critical Strike",
+  "+1 Echo Slash Attack"
+ ],
+ "npc_dota_hero_largo": [
+  "+15 Frogstomp Damage",
+  "2.5x Catchy Lick Health Regen",
+  "1% Croak of Genius Max Health DPS",
+  "+100 Catchy Lick Cast Range / +50 Pull Distance",
+  "2 Catchy Lick Charges",
+  "50% Groovin' Armor Aura",
+  "+30% Amphibian Rhapsody Song Effects",
+  "2x Frogstomp Stomps/Interval"
+ ],
+ "npc_dota_hero_bex": [
+  "-2s Cosmic Horrors Cooldown",
+  "+50 Eldritch Grasp Radius",
+  "+175 Cosmic Horror Health",
+  "-15s The Howling Mass Cooldown",
+  "-0.2% Magic Resist per Madness stack",
+  "Engorge adds 350 Howling Mass barrier per hero",
+  "+100 Cosmic Horror Movespeed / +100 Attack Speed",
+  "+1.0s Madness Duration"
+ ]
+}

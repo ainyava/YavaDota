@@ -8,6 +8,9 @@ pub struct Settings {
     pub base: String,
     #[serde(skip)]
     pub auto: bool,
+    pub ptt: bool,
+    pub voice_send: bool,
+    pub cues: bool,
     pub model: String,
     #[serde(skip)]
     pub key: String,
@@ -27,6 +30,9 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             auto: false,
+            ptt: false,
+            voice_send: false,
+            cues: true,
             base: "http://127.0.0.1:8080/v1".into(),
             model: String::new(),
             key: String::new(),
@@ -44,7 +50,7 @@ impl Default for Settings {
         }
     }
 }
-fn path() -> PathBuf {
+pub fn path() -> PathBuf {
     let dir = env::var_os("APPDATA")
         .or_else(|| env::var_os("XDG_CONFIG_HOME"))
         .map(PathBuf::from)
@@ -110,6 +116,14 @@ impl Settings {
                 u.end_row()
             }
         });
+        u.checkbox(&mut self.ptt, "Enable F7 hold-to-talk (20s max)");
+        if self.ptt {
+            u.checkbox(
+                &mut self.voice_send,
+                "Send F7 transcript with context on release",
+            );
+        }
+        u.checkbox(&mut self.cues, "Show event notifications");
         u.checkbox(&mut self.speak, "Speak replies locally");
         u.separator();
         u.colored_label(super::M, "HUD REMINDERS");

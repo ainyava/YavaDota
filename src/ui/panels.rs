@@ -1,4 +1,4 @@
-use super::*;
+use crate::*;
 use serde_json::json;
 #[derive(Default)]
 pub struct Plan {
@@ -11,7 +11,7 @@ pub struct Plan {
     pub follow: bool,
 }
 impl App {
-    fn teams(&self) -> (String, String) {
+    pub fn teams(&self) -> (String, String) {
         let combine = |manual: &str, seen: &std::collections::BTreeSet<String>| {
             let mut names = seen.clone();
             names.extend(
@@ -76,9 +76,10 @@ impl App {
                 self.plan.note = "Select a hero to load popular purchases.".into()
             }
         });
+        self.paths_panel(u);
         u.label(R::new(&self.plan.note).weak());
         for line in &self.plan.items {
-            u.label(line);
+            self.icons.item_line(u, line);
         }
         u.separator();
         u.colored_label(M, "LINEUPS   /   ADD NAMES SEPARATED BY COMMAS");
@@ -99,7 +100,7 @@ impl App {
             u.label("No specific rule matched. Use the threat guide below or ask Coach.");
         }
         for tip in tips {
-            u.colored_label(GOLD, tip);
+            self.icons.item_line(u, &tip);
         }
         u.separator();
     }
@@ -151,8 +152,16 @@ impl App {
             }
         }
         u.separator();
-        u.colored_label(M, "FARM ROUTE");
-        u.label(self.game.farm(&self.settings));
+        if !live {
+            return;
+        }
+        u.horizontal_wrapped(|u| {
+            for k in builds::owned(&self.state) {
+                self.icons.show(u, builds::name(k), false)
+            }
+        });
+
+        self.detail(u);
         u.colored_label(M, "STACK PRACTICE");
         u.label("Check the spawn box with Alt. Draw aggro near the configured second and lead all neutrals outside the box through :00. Adjust for terrain, move speed and ranged attacks.");
     }
@@ -164,7 +173,16 @@ impl App {
             V::Null
         };
         json!({
-            "live":current,
+            "inventory_changes":self.analysis.purchases,
+            "challenge":self.analysis.goal,
+
+            "live":current,"mode":format!("{:?}",self.mode_kind),
+ "routes":live.then(||self.paths()),
+ "skill_guide":live.then(||engine::skills::guide(&self.state,&self.settings.role,!self.game.risk.is_empty())),
+ "farm":live.then(||engine::farming::route(&self.state,&self.settings,!self.game.risk.is_empty())),
+ "last_death":self.analysis.review,"event_history":self.analysis.events,
+ "benchmark":self.analysis.baseline,"recent_cues":self.analysis.notes.log,
+
             "role":self.settings.role,
             "build_hero":self.plan.hero,
             "popular_purchases":self.plan.items,
@@ -184,6 +202,17 @@ impl App {
         let (_, examples, picks, item, tip) = RULES[self.rule];
         if self.tab == 1 {
             self.build_panel(u)
+        } else {
+            u.label("Enter draft picks separated by commas");
+            for (n, v) in [
+                ("Allies", &mut self.plan.allies),
+                ("Enemies", &mut self.plan.enemies),
+            ] {
+                u.horizontal(|u| {
+                    u.label(n);
+                    u.text_edit_singleline(v);
+                });
+            }
         }
         u.label(
             R::new("ENEMY THREAT    /    SELECT ONE")
@@ -215,11 +244,24 @@ impl App {
             ("COUNTER ITEM", item, picks)
         };
         u.colored_label(M, title);
+        u.horizontal(|u| {
+            self.icons.show(u, item, false);
+            for p in picks.split(" / ") {
+                self.icons.show(u, p, true);
+            }
+        });
         u.label(R::new(main).size(23.).strong());
         u.colored_label(GOLD, other);
         u.label(tip);
         if self.tab == 1 && live {
-            u.label(inventory(&self.state));
+            self.icons.item_line(
+                u,
+                &builds::owned(&self.state)
+                    .into_iter()
+                    .map(builds::name)
+                    .collect::<Vec<_>>()
+                    .join(", "),
+            );
         }
     }
     pub fn meta_panel(&mut self, u: &mut eg::Ui) {
@@ -261,7 +303,7 @@ impl App {
         u.colored_label(M, "MATCH QUESTION");
         u.checkbox(
             &mut self.settings.auto,
-            "Auto-coach · send match context every 2 min",
+            "Auto-coach · send match context on events + 2 min",
         );
         u.label(format!(
             "Provider   {}   /   {}",
@@ -294,7 +336,10 @@ impl App {
                     self.busy = true;
                     self.a = "Listening…".into();
                     let cfg = self.settings.clone();
-                    spawn(self.tx.clone(), move || Msg::Speech(speech::record(cfg)))
+                    let epoch = self.epoch;
+                    spawn(self.tx.clone(), move || {
+                        Msg::Speech(epoch, speech::record(cfg))
+                    })
                 }
                 if u.add_enabled(!self.q.trim().is_empty(), eg::Button::new("Send"))
                     .clicked()
@@ -306,13 +351,13 @@ impl App {
                     self.a = "Thinking…".into();
                     let epoch = self.epoch;
                     spawn(self.tx.clone(), move || {
-                        Msg::Answer(epoch, io::ask(context, q, s))
+                        Msg::Answer(epoch, ai::ask(context, q, s))
                     })
                 }
                 u.checkbox(&mut self.settings.speak, "Speak answer");
             });
         });
         u.separator();
-        u.label(&self.a);
+        self.icons.item_line(u, &self.a);
     }
 }

@@ -1,17 +1,24 @@
-mod builds;
-mod draft;
+mod ai;
+mod app;
+mod engine;
 mod gsi;
-mod hotkeys;
-mod live;
-mod panels;
+mod notifications;
+mod platform;
+mod providers;
 mod settings;
-mod speech;
+mod storage;
+mod ui;
+mod voice;
 use draft::RULES;
-use gsi::{inventory, status};
+use engine::{builds, draft, live};
+use gsi::status;
+use platform::hotkeys;
 use settings::Settings;
-mod io;
+use ui::panels;
+use voice as speech;
+
+use ai::Msg;
 use eframe::egui::{self as eg, Color32 as C, RichText as R, ViewportCommand as Cmd};
-use io::Msg;
 use serde_json::Value as V;
 use std::{
     sync::mpsc::{Receiver, Sender, channel},
@@ -20,7 +27,20 @@ use std::{
 };
 const M: C = C::from_rgb(89, 230, 190);
 const GOLD: C = C::from_rgb(255, 191, 110);
+use engine::analysis::{Analysis, Mode};
 struct App {
+    replay: bool,
+    recorder: Option<std::fs::File>,
+    draft_key: String,
+    last_draft: String,
+
+    icons: ui::icons::Icons,
+    analysis: Analysis,
+    db: Option<rusqlite::Connection>,
+    mode_kind: Mode,
+    stop: Option<Sender<()>>,
+    send_voice: bool,
+
     tx: Sender<Msg>,
     rx: Receiver<Msg>,
     state: V,
@@ -61,22 +81,60 @@ impl App {
     fn new() -> Self {
         let (tx, rx) = channel();
         let s = tx.clone();
-        thread::spawn(move || gsi::listen(s));
+        let replay = std::env::var_os("YAVA_REPLAY");
+        if let Some(path) = replay.clone() {
+            thread::spawn(move || {
+                if let Err(e) = std::fs::File::open(path)
+                    .map_err(|e| e.to_string())
+                    .and_then(|f| gsi::replay::play(f, s.clone()))
+                {
+                    let _ = s.send(Msg::Error(e));
+                }
+            });
+        } else {
+            thread::spawn(move || gsi::listen(s));
+        }
+        let recorder =
+            std::env::var_os("YAVA_RECORD").and_then(|p| match std::fs::File::create_new(p) {
+                Ok(f) => Some(f),
+                Err(e) => {
+                    let _ = tx.send(Msg::Error(format!("Capture: {e}")));
+                    None
+                }
+            });
         let s = tx.clone();
         thread::spawn(move || {
             if let Err(e) = hotkeys::keys(&s) {
                 let _ = s.send(Msg::Error(e.to_string()));
             }
         });
+        let s = tx.clone();
+        thread::spawn(move || hotkeys::ptt(s));
         let shot = std::env::var("YAVA_SCREENSHOT").ok();
         Self {
+            icons: Default::default(),
+            analysis: Default::default(),
+            db: storage::open().ok(),
+            replay: replay.is_some(),
+            recorder,
+            draft_key: String::new(),
+            last_draft: String::new(),
+            mode_kind: if replay.is_some() {
+                Mode::Practice
+            } else {
+                Mode::Player
+            },
+            stop: None,
+            send_voice: false,
             tx,
             rx,
             state: V::Null,
             last: None,
             err: String::new(),
             mode: 0,
-            tab: if shot.as_deref() == Some("live") {
+            tab: if shot.as_deref() == Some("review") {
+                6
+            } else if shot.as_deref() == Some("live") {
                 4
             } else if shot.as_deref() == Some("items") {
                 1
@@ -108,99 +166,27 @@ impl App {
             shot,
         }
     }
+    fn reset(&mut self) {
+        self.plan = panels::Plan {
+            follow: true,
+            ..Default::default()
+        };
+        self.draft_key.clear();
+        self.last_draft.clear();
+        self.epoch += 1;
+        self.next_tip = 0;
+        self.analysis = Default::default();
+        self.settings.auto = false;
+        self.answer_time = None;
+        self.selected = false;
+        self.q.clear();
+        self.a.clear();
+        self.stop = None;
+        self.send_voice = false;
+    }
     fn refresh(&mut self) {
         self.patch = "Loading…".into();
-        spawn(self.tx.clone(), || Msg::Meta(io::meta()))
-    }
-    fn draw(&mut self, u: &mut eg::Ui) {
-        let live = self.last.is_some_and(|t| t.elapsed().as_secs() < 15);
-        let label = if live {
-            status(&self.state)
-        } else {
-            "GSI   /   WAITING".into()
-        };
-        let (name, _, _, item, _) = RULES[self.rule];
-        u.horizontal(|u| {
-            if u.label(R::new("YAVA").strong().size(23.).color(M))
-                .interact(eg::Sense::drag())
-                .drag_started()
-            {
-                u.ctx().send_viewport_cmd(Cmd::StartDrag)
-            }
-            u.label(R::new("   /   DOTA 2").weak());
-            u.with_layout(eg::Layout::right_to_left(eg::Align::Center), |u| {
-                if self.mode == 0 && u.button("×").clicked() {
-                    u.ctx().send_viewport_cmd(Cmd::Close)
-                }
-                u.label(
-                    R::new(&label)
-                        .monospace()
-                        .color(if live { M } else { GOLD }),
-                );
-            });
-        });
-        let alerts = if live {
-            self.game.alerts(&self.settings)
-        } else {
-            vec![]
-        };
-        if !alerts.is_empty() {
-            eg::Frame::new()
-                .fill(C::from_rgb(66, 48, 30))
-                .inner_margin(5)
-                .show(u, |u| {
-                    u.colored_label(GOLD, alerts.join("   •   "));
-                });
-        }
-        if self.mode == 1 {
-            if live && self.answer_time.is_some_and(|t| t.elapsed().as_secs() < 30) {
-                u.label(self.a.chars().take(185).collect::<String>());
-            } else if self.selected {
-                u.label(format!("{name}    /    {item}      •      F8 menu"));
-            } else if live {
-                u.label(self.game.farm(&self.settings));
-            } else {
-                u.label("F8   Open coach");
-            }
-            return;
-        }
-        u.add_space(9.);
-        u.horizontal(|u| {
-            for (i, t) in ["Draft", "Items", "Meta", "Coach", "Live", "Settings"]
-                .iter()
-                .enumerate()
-            {
-                if u.add_sized([69., 32.], eg::Button::new(*t).selected(self.tab == i))
-                    .clicked()
-                {
-                    self.tab = i
-                }
-            }
-        });
-        u.add_space(10.);
-        if !self.err.is_empty() {
-            u.colored_label(GOLD, &self.err);
-        }
-        eg::ScrollArea::vertical()
-            .id_salt(self.tab)
-            .max_height((u.available_height() - 32.).max(150.))
-            .show(u, |u| {
-                u.set_min_width(452.);
-                match self.tab {
-                    4 => self.live_panel(u, live),
-                    5 => self.settings.ui(u, &mut self.saved),
-                    0 | 1 => self.threats(u, live),
-                    2 => self.meta_panel(u),
-                    _ => self.coach_panel(u, live),
-                }
-            });
-        u.with_layout(eg::Layout::bottom_up(eg::Align::LEFT), |u| {
-            u.label(
-                R::new("F8  Menu / HUD      F9  Hide / show      F10  Quit")
-                    .monospace()
-                    .weak(),
-            );
-        });
+        spawn(self.tx.clone(), || Msg::Meta(ai::meta()))
     }
 }
 impl eframe::App for App {
@@ -209,123 +195,9 @@ impl eframe::App for App {
     }
     fn update(&mut self, c: &eg::Context, _: &mut eframe::Frame) {
         c.request_repaint_after(Duration::from_millis(80));
-        while let Ok(m) = self.rx.try_recv() {
-            match m {
-                Msg::Build(id, result) => {
-                    if id == self.plan.loaded {
-                        match result {
-                            Ok(lines) => {
-                                self.plan.items = lines;
-                                self.plan.note = "OpenDota · purchase counts by phase".into()
-                            }
-                            Err(e) => self.plan.note = e,
-                        }
-                    }
-                }
-                Msg::State(v) => {
-                    if self.game.update(&v) {
-                        self.plan = panels::Plan {
-                            follow: true,
-                            ..Default::default()
-                        };
-                        self.epoch += 1;
-                        self.next_tip = 0;
-                        self.settings.auto = false;
-                        self.answer_time = None;
-                        self.selected = false;
-                        self.a.clear();
-                        self.q.clear()
-                    }
-                    if self.plan.follow {
-                        let n = builds::hero(v["hero"]["name"].as_str().unwrap_or(""));
-                        if !n.is_empty() && n != self.plan.hero {
-                            self.plan.hero = n.into();
-                            self.plan.items.clear();
-                            self.plan.loaded = 0
-                        }
-                    }
-                    self.state = v;
-                    self.last = Some(Instant::now())
-                }
-                Msg::Error(e) => self.err = e,
-                Msg::Key(k) => {
-                    if k == 2 {
-                        c.send_viewport_cmd(Cmd::Close);
-                        continue;
-                    }
-                    self.mode = if k == 0 {
-                        u32::from(self.mode == 0)
-                    } else if self.mode == 2 {
-                        0
-                    } else {
-                        2
-                    };
-                    c.send_viewport_cmd(Cmd::MousePassthrough(self.mode != 0));
-                    c.send_viewport_cmd(Cmd::InnerSize(eg::vec2(
-                        496.,
-                        if self.mode == 0 { 558. } else { 196. },
-                    )));
-                    if self.mode == 0 {
-                        c.send_viewport_cmd(Cmd::Focus)
-                    }
-                }
-                Msg::Meta(Ok((v, p))) => {
-                    self.patch = p;
-                    self.heroes = v.as_array().cloned().unwrap_or_default();
-                    self.heroes.retain(|h| stats(h).1 >= 10000);
-                    self.heroes
-                        .sort_by(|a, b| stats(b).0.total_cmp(&stats(a).0))
-                }
-                Msg::Meta(Err(e)) => self.patch = e,
-                Msg::Answer(epoch, a) => {
-                    self.busy = false;
-                    if epoch != self.epoch {
-                        continue;
-                    }
-                    if a.is_err() {
-                        self.settings.auto = false
-                    }
-                    self.answer_time = Some(Instant::now());
-                    self.a = a.unwrap_or_else(|e| e)
-                }
-                Msg::Speech(r) => {
-                    self.busy = false;
-                    self.a = match r {
-                        Ok(t) => {
-                            self.q = t;
-                            "Review before sending".into()
-                        }
-                        Err(e) => e,
-                    }
-                }
-            }
-        }
+        self.process(c);
         if self.mode == 2 {
             return;
-        }
-        if self.settings.auto
-            && !self.busy
-            && self.last.is_some_and(|t| t.elapsed().as_secs() < 15)
-            && self.state["map"]["paused"] != true
-            && self.state["map"]["game_state"] == "DOTA_GAMERULES_STATE_GAME_IN_PROGRESS"
-            && let Some(t) = self.game.clock.filter(|t| *t >= self.next_tip)
-        {
-            self.next_tip = t + 120;
-            self.busy = true;
-            let (cfg, context, epoch) = (self.settings.clone(), self.context(true), self.epoch);
-            spawn(self.tx.clone(), move || {
-                Msg::Answer(
-                    epoch,
-                    io::ask(
-                        context,
-                        "Give one actionable next move in under 25 words.".into(),
-                        cfg,
-                    ),
-                )
-            });
-        }
-        if self.tab == 2 && self.patch.is_empty() {
-            self.refresh()
         }
         eg::CentralPanel::default()
             .frame(
@@ -370,7 +242,7 @@ fn main() -> eframe::Result {
         "Yava",
         eframe::NativeOptions {
             viewport: eg::ViewportBuilder::default()
-                .with_inner_size([496., 558.])
+                .with_inner_size([496., 672.])
                 .with_decorations(false)
                 .with_transparent(true)
                 .with_always_on_top()
@@ -394,7 +266,7 @@ fn main() -> eframe::Result {
 fn gsi_snapshot() {
     let v = serde_json::json!({"map":{"clock_time":-9},"hero":{"name":"npc_dota_hero_axe"},"items":{"slot0":{"name":"item_blink"},"slot1":{"name":"empty"}}});
     assert_eq!(status(&v), "AXE   -0:09");
-    assert_eq!(inventory(&v), "blink");
+    assert_eq!(builds::owned(&v), vec!["blink"]);
 }
 #[test]
 fn pub_rates() {
