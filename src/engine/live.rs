@@ -16,8 +16,8 @@ pub struct Live {
 }
 fn team(v: &V) -> Option<bool> {
     match v.as_str().unwrap_or("").to_ascii_lowercase().as_str() {
-        "radiant" | "goodguys" | "2" => Some(true),
-        "dire" | "badguys" | "3" => Some(false),
+        "radiant" | "team2" | "goodguys" | "2" => Some(true),
+        "dire" | "team3" | "badguys" | "3" => Some(false),
         _ => match v.as_u64() {
             Some(2) => Some(true),
             Some(3) => Some(false),
@@ -49,6 +49,14 @@ impl Live {
         else {
             return reset;
         };
+        // A pick establishes roster membership even without a current map marker.
+        let (ours, theirs) = if side {
+            ("team2", "team3")
+        } else {
+            ("team3", "team2")
+        };
+        crate::gsi::picks(&v["draft"][ours], &mut self.allies);
+        crate::gsi::picks(&v["draft"][theirs], &mut self.enemies);
         let Some(map) = v["minimap"].as_object() else {
             return reset;
         };

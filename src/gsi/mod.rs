@@ -44,21 +44,41 @@ pub fn spectator(v: &V) -> bool {
         .iter()
         .any(|k| ["team2", "team3"].iter().any(|t| v[*k][*t].is_object()))
 }
+pub fn picks(draft: &V, side: &mut std::collections::BTreeSet<String>) {
+    for (key, value) in draft.as_object().into_iter().flatten() {
+        let Some(slot) = key.strip_prefix("pick") else {
+            continue;
+        };
+        let slot = slot
+            .strip_suffix("_id")
+            .or_else(|| slot.strip_suffix("_name"))
+            .or_else(|| slot.strip_suffix("_class"))
+            .unwrap_or(slot);
+        if slot.parse::<u8>().is_err() {
+            continue;
+        }
+        let raw = value.as_str().unwrap_or_default();
+        let name = crate::builds::hero(raw);
+        if !name.is_empty() {
+            side.insert(name.into());
+        } else if !key.ends_with("_class")
+            && let Some(id) = value.as_u64().or_else(|| raw.parse().ok())
+            && id != 0
+            && let Some(hero) = crate::builds::HEROES
+                .as_object()
+                .unwrap()
+                .values()
+                .find(|h| h[0].as_u64() == Some(id))
+            && let Some(name) = hero[1].as_str()
+        {
+            side.insert(name.into());
+        }
+    }
+}
+
 pub fn draft(v: &V, game: &mut crate::live::Live) {
     for (team, side) in [("team2", &mut game.allies), ("team3", &mut game.enemies)] {
-        for (key, value) in v["draft"][team].as_object().into_iter().flatten() {
-            if !key.starts_with("pick") {
-                continue;
-            }
-            let n = crate::builds::hero(value.as_str().unwrap_or(""));
-            if !n.is_empty() {
-                side.insert(n.into());
-            } else if let Some(id) = value.as_u64()
-                && let Some((_, n)) = crate::builds::roster().into_iter().find(|h| h.0 == id)
-            {
-                side.insert(n.into());
-            }
-        }
+        picks(&v["draft"][team], side);
         for h in v["hero"][team]
             .as_object()
             .into_iter()

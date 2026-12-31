@@ -10,22 +10,21 @@ pub struct Plan {
     pub note: String,
     pub follow: bool,
 }
+fn lineup(manual: &str, observed: &std::collections::BTreeSet<String>) -> Vec<String> {
+    let mut names: Vec<_> = observed.iter().cloned().collect();
+    for pick in manual.split(',').map(str::trim).filter(|s| !s.is_empty()) {
+        if !names.iter().any(|n| n.eq_ignore_ascii_case(pick)) {
+            names.push(pick.to_owned());
+        }
+    }
+    names
+}
+
 impl App {
     pub fn teams(&self) -> (String, String) {
-        let combine = |manual: &str, seen: &std::collections::BTreeSet<String>| {
-            let mut names = seen.clone();
-            names.extend(
-                manual
-                    .split(',')
-                    .map(str::trim)
-                    .filter(|n| !n.is_empty())
-                    .map(str::to_owned),
-            );
-            names.into_iter().collect::<Vec<_>>().join(", ")
-        };
         (
-            combine(&self.plan.allies, &self.game.allies),
-            combine(&self.plan.enemies, &self.game.enemies),
+            lineup(&self.plan.allies, &self.game.allies).join(", "),
+            lineup(&self.plan.enemies, &self.game.enemies).join(", "),
         )
     }
     pub fn build_panel(&mut self, u: &mut eg::Ui) {
@@ -190,7 +189,7 @@ impl App {
             "build_hero":self.plan.hero,
             "popular_purchases":self.plan.items,
             "allies_observed_or_entered":a,
-            "enemies_observed_or_entered":e,
+            "current_enemy_heroes":lineup(&self.plan.enemies, &self.game.enemies),
             "advice":builds::advice(&a,&e,&self.settings.role),
             "visible_enemy_markers":live.then_some(&self.game.visible),
             "roshan_estimate_seconds":live.then(||self.game.window()),
@@ -363,4 +362,23 @@ impl App {
         u.separator();
         self.icons.item_line(u, &self.a);
     }
+}
+
+#[test]
+fn enemy_memory_combines_draft_markers_and_manual_picks() {
+    let mut game = live::Live::default();
+    let draft = json!({"team2":{"pick0_id":"1","ban0_id":2,"pick0_class":2},"team3":{"pick0_name":"npc_dota_hero_axe"}});
+    game.update(&json!({"map":{"matchid":100},"player":{"team_name":"dire"},"draft":draft}));
+    assert_eq!(lineup("", &game.enemies), ["Anti-Mage"]);
+    assert!(game.visible.is_empty());
+    game.update(&json!({"map":{"matchid":100},"player":{"team":3},"minimap":{"m":{"team":2,"unitname":"npc_dota_hero_riki"}}}));
+    assert!(game.visible.contains("Riki"));
+    game.update(&json!({"map":{"matchid":100},"minimap":{}}));
+    assert!(game.visible.is_empty());
+    assert_eq!(
+        lineup("riki, Lina", &game.enemies),
+        ["Anti-Mage", "Riki", "Lina"]
+    );
+    assert!(game.update(&json!({"map":{"matchid":101},"player":{"team":2},"draft":draft})));
+    assert_eq!(lineup("", &game.enemies), ["Axe"]);
 }

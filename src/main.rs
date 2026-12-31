@@ -61,6 +61,7 @@ struct App {
     next_tip: i64,
     answer_time: Option<Instant>,
     settings: Settings,
+    key_updates: Sender<hotkeys::Bindings>,
     game: live::Live,
     plan: panels::Plan,
     saved: String,
@@ -104,9 +105,12 @@ impl App {
                     None
                 }
             });
+        let settings = Settings::load();
+        let bindings = settings.hotkeys;
+        let (key_updates, updates) = channel();
         let s = tx.clone();
         thread::spawn(move || {
-            if let Err(e) = hotkeys::keys(&s) {
+            if let Err(e) = hotkeys::keys(&s, bindings, updates) {
                 let _ = s.send(Msg::Error(e.to_string()));
             }
         });
@@ -157,7 +161,8 @@ impl App {
             epoch: 0,
             next_tip: 0,
             answer_time: None,
-            settings: Settings::load(),
+            settings,
+            key_updates,
             game: live::Live::default(),
             plan: panels::Plan {
                 follow: true,

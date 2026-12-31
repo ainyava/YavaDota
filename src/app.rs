@@ -178,7 +178,7 @@ impl App {
                             } else {
                                 self.tab = 3;
                                 self.answer_time = Some(Instant::now());
-                                format!("{} · F8 to review", self.q)
+                                format!("{} · {} to review", self.q, self.settings.hotkeys.0[1])
                             }
                         }
                         Err(e) => {

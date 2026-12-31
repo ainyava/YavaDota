@@ -20,7 +20,10 @@ impl App {
             alerts.truncate(1)
         }
         if self.stop.is_some() {
-            alerts.insert(0, "Listening · release F7".into())
+            alerts.insert(
+                0,
+                format!("Listening · release {}", self.settings.hotkeys.0[0]),
+            )
         }
         #[cfg(windows)]
         {
@@ -81,11 +84,11 @@ impl App {
                 }
             }
             let title = if moving {
-                "Drag   ·   F8 to lock".to_owned()
+                format!("Drag · {} to lock", self.settings.hotkeys.0[1])
             } else if menu {
                 "YAVA".to_owned()
             } else {
-                format!("{:?}   ·   F8 menu", self.mode_kind)
+                format!("{:?} · {} menu", self.mode_kind, self.settings.hotkeys.0[1])
             };
             u.painter().text(
                 rect.left_center() + eg::vec2(if menu || moving { 17. } else { 0. }, 0.),
@@ -192,7 +195,14 @@ impl App {
                             self.game = Default::default();
                             self.last = None;
                         }
-                        self.settings.ui(u, &mut self.saved)
+                        let bindings = self.settings.hotkeys;
+                        self.settings.ui(u, &mut self.saved);
+                        if bindings != self.settings.hotkeys {
+                            if self.key_updates.send(self.settings.hotkeys).is_err() {
+                                self.err = "Hotkey listener unavailable".into();
+                            }
+                            self.saved.clear();
+                        }
                     }
                     6 => self.training(u),
                     4 if self.mode_kind == Mode::Spectator => self.spectator(u),
@@ -204,9 +214,12 @@ impl App {
             });
         u.with_layout(eg::Layout::bottom_up(eg::Align::LEFT), |u| {
             u.label(
-                R::new("F8  Menu / HUD      F9  Hide / show      F10  Quit")
-                    .monospace()
-                    .weak(),
+                R::new({
+                    let [_, menu, hide, quit] = self.settings.hotkeys.0;
+                    format!("{menu}  Menu/HUD     {hide}  Hide/show     {quit}  Quit")
+                })
+                .size(14.)
+                .weak(),
             );
         });
     }

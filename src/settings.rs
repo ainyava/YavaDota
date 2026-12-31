@@ -5,6 +5,7 @@ use std::{env, fs, path::PathBuf};
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
+    pub hotkeys: crate::hotkeys::Bindings,
     pub menu_opacity: u8,
     pub hud_opacity: u8,
     pub base: String,
@@ -31,6 +32,7 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self {
+            hotkeys: Default::default(),
             menu_opacity: 82,
             hud_opacity: 55,
             auto: false,
@@ -67,6 +69,9 @@ impl Settings {
             .ok()
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or_default();
+        if !s.hotkeys.valid() {
+            s.hotkeys = Default::default();
+        }
         for (k, v) in [
             ("YAVA_BASE", &mut s.base),
             ("YAVA_MODEL", &mut s.model),
@@ -94,6 +99,8 @@ impl Settings {
                 .suffix("%")
                 .text("HUD"),
         );
+        u.separator();
+        self.hotkeys.ui(u);
         u.separator();
         u.colored_label(super::M, "OPENAI COMPATIBLE");
         u.horizontal(|u| {
@@ -132,11 +139,14 @@ impl Settings {
                 u.end_row()
             }
         });
-        u.checkbox(&mut self.ptt, "Enable F7 hold-to-talk (20s max)");
+        u.checkbox(
+            &mut self.ptt,
+            format!("Enable {} hold-to-talk (20s max)", self.hotkeys.0[0]),
+        );
         if self.ptt {
             u.checkbox(
                 &mut self.voice_send,
-                "Send F7 transcript with context on release",
+                "Send voice transcript with context on release",
             );
         }
         u.checkbox(&mut self.cues, "Show event notifications");

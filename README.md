@@ -45,7 +45,7 @@ Drag the menu header to move the overlay. For precise placement, click **Move HU
 
 Under **Settings**, adjust background opacity separately for the menu (82% by default) and HUD (55%). Text boxes, buttons and other controls follow the background opacity. Text stays opaque. Click **Save settings** at the bottom to keep the values across launches.
 
-Yava observes these keys globally without reserving them. The focused app also receives them, so shared bindings can trigger both actions. Holding Shift, Ctrl, Alt or Super while pressing F8–F10 skips Yava’s action. Opening the menu by hotkey leaves focus with the current app until you click the menu.
+Yava observes these keys globally without reserving them. The focused app also receives them, so shared bindings can trigger both actions. Under **Settings → Hotkeys**, choose F1–F12, A–Z or 0–9 with optional Ctrl, Shift or Alt. Press the modifier first. Changes take effect immediately, including while typing in other apps. Choosing an existing binding swaps the actions. Use **Reset hotkeys** for the defaults below and **Save settings** to persist your choices. Opening the menu by hotkey leaves focus with the current app until you click the menu.
 
 | Key | Action |
 | --- | --- |
@@ -92,7 +92,7 @@ A mode switch cannot unlock missing fields. Player and Practice reject nested ob
 
 - **Review** — Compare last hits, GPM, XPM and deaths with prior samples for this hero, role and game minute. A first match establishes the baseline. Inspect your recent death, inventory changes and event log. Death analysis samples the preceding 30 seconds, including health, mana, observed disables and ready items. Short effects may be missed. Damage attribution and exact spell causes are unavailable.
 
-**Draft memory** keeps the two lineups visible on every menu. Marker disappearance removes a hero from the visible list while preserving the observed roster for later AI questions. Manual names supplement it. When a nonzero match ID is available, Player mode restores saved picks on reconnect. A different ID or significant clock rewind resets the session. Hero and item icons load from Valve's Steam CDN and cache beside settings. Hover for names. The first request needs internet access and discloses the requested asset to the CDN.
+**Draft memory** keeps the two lineups visible on every menu. When GSI supplies team picks and your side, Yava records the opposing picks even before their first minimap appearance. Coach receives the current enemy roster separately from visible markers and previous drafts. Marker disappearance removes a hero from the visible list while preserving the observed roster for later AI questions. Manual names supplement it. When a nonzero match ID is available, Player mode restores saved picks on reconnect. A different ID or significant clock rewind resets the session. Hero and item icons load from Valve's Steam CDN and cache beside settings. Hover for names. The first request needs internet access and discloses the requested asset to the CDN.
 
 **Build paths** show Standard, Survive and Pressure choices. Hover an icon for its name. Gold gaps credit owned components and subtract current gold. Estimated times assume unchanged GPM and no intervening expenses. Recommendations combine popularity, role defaults and matchup rules. Verify recipe prices and special hero rules after patches. Talent ordering uses role and risk keywords, and ability suggestions use common level gates. Confirm that the proposed skill is trainable.
 
