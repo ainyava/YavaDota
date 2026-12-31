@@ -1,25 +1,69 @@
+mod input;
 mod kokoro;
 mod runtime;
+pub use input::Recording;
 pub use runtime::*;
-use std::{io::Write, process::Stdio};
-pub fn start(
-    tx: std::sync::mpsc::Sender<crate::Msg>,
-    epoch: u64,
-    settings: super::Settings,
-    stop: Option<std::sync::mpsc::Receiver<()>>,
-) {
-    crate::spawn(tx.clone(), move || {
-        crate::Msg::Speech(
-            epoch,
-            capture(settings, stop, |text| {
-                let _ = tx.send(crate::Msg::Transcript(epoch, text));
-            }),
-        )
-    })
+use std::{
+    io::{Read, Write},
+    process::Stdio,
+};
+
+fn device(cfg: &crate::Settings) -> Result<String, String> {
+    #[cfg(windows)]
+    {
+        windows_input(&cfg.mic, cfg.default_input.clone())
+    }
+    #[cfg(not(windows))]
+    {
+        Ok(cfg.mic.clone())
+    }
+}
+
+impl Runtime {
+    pub fn start(
+        &mut self,
+        tx: std::sync::mpsc::Sender<crate::Msg>,
+        epoch: u64,
+        settings: crate::Settings,
+        ptt: bool,
+    ) -> Option<Recording> {
+        let mut temporary = None;
+        let input = match &self.input {
+            Some(input) => input,
+            None => {
+                let name = match device(&settings) {
+                    Ok(name) => name,
+                    Err(e) => {
+                        let _ = tx.send(crate::Msg::Speech(epoch, Err(e)));
+                        return None;
+                    }
+                };
+                temporary.insert(input::Input::open(name))
+            }
+        };
+        let seconds = if ptt { 20 } else { 5 };
+        let (guard, samples) = input.record(seconds);
+        let (held, timed) = if ptt {
+            (Some(guard), None)
+        } else {
+            (None, Some(guard))
+        };
+
+        crate::spawn(tx.clone(), move || {
+            let _keep_alive = (temporary, timed);
+            crate::Msg::Speech(
+                epoch,
+                capture(settings, samples.take(seconds * 32000), |text| {
+                    let _ = tx.send(crate::Msg::Transcript(epoch, text));
+                }),
+            )
+        });
+        held
+    }
 }
 fn capture(
     settings: super::Settings,
-    stop: Option<std::sync::mpsc::Receiver<()>>,
+    mut pcm: impl Read,
     update: impl FnMut(String),
 ) -> Result<String, String> {
     let model = std::path::Path::new(settings.speech_model.trim());
@@ -33,66 +77,32 @@ fn capture(
     if tiny && !model.with_file_name("silero_vad.onnx").is_file() {
         return Err("Place silero_vad.onnx beside the TinyASR model".into());
     }
-    #[cfg(windows)]
-    let (backend, device) = (
-        "dshow",
-        windows_input(&settings.mic, settings.default_input)?,
-    );
-    #[cfg(not(windows))]
-    let (backend, device) = ("pulse", settings.mic);
-    let mut audio = crate::background_command("ffmpeg")
-        .args([
-            "-loglevel",
-            "error",
-            "-f",
-            backend,
-            "-i",
-            &device,
-            "-t",
-            if stop.is_some() { "20" } else { "5" },
-            "-ar",
-            "16000",
-            "-ac",
-            "1",
-            "-flush_packets",
-            "1",
-            "-f",
-            if tiny { "s16le" } else { "wav" },
-            "-",
-        ])
-        .stdin(Stdio::piped())
-        .stderr(Stdio::piped())
-        .stdout(Stdio::piped())
-        .spawn()
-        .map_err(|e| format!("Cannot start ffmpeg: {e}"))?;
-    if let Some(rx) = stop {
-        let mut input = audio.stdin.take().unwrap();
-        std::thread::spawn(move || {
-            let _ = rx.recv_timeout(std::time::Duration::from_secs(20));
-            let _ = input.write_all(b"q");
-        });
+
+    if tiny {
+        return transcribe(model, pcm, &settings.cache, update);
     }
-    let pcm = tiny.then(|| audio.stdout.take().unwrap());
-    // Drain stderr concurrently with decoding, including on device errors.
-    let (audio, transcript) = std::thread::scope(|scope| {
-        let waiter = scope.spawn(move || audio.wait_with_output());
-        let transcript = pcm.map(|pipe| transcribe(model, pipe, &settings.cache, update));
-        (waiter.join().unwrap(), transcript)
-    });
-    let audio = audio.map_err(|e| e.to_string())?;
-    if !audio.status.success() {
-        return Err(format!(
-            "Microphone {device}: {}",
-            String::from_utf8_lossy(&audio.stderr).trim()
-        ));
-    }
-    if let Some(result) = transcript {
-        return result;
-    }
-    if audio.stdout.is_empty() || audio.stdout.iter().all(|b| *b == 0) {
+    let mut raw = Vec::new();
+    pcm.read_to_end(&mut raw).map_err(|e| e.to_string())?;
+    if raw.iter().all(|b| *b == 0) {
         return Err("No microphone signal. Check the input device and mute setting.".into());
     }
-
+    let mut wav = std::io::Cursor::new(Vec::new());
+    let mut writer = hound::WavWriter::new(
+        &mut wav,
+        hound::WavSpec {
+            channels: 1,
+            sample_rate: 16000,
+            bits_per_sample: 16,
+            sample_format: hound::SampleFormat::Int,
+        },
+    )
+    .map_err(|e| e.to_string())?;
+    for pair in raw.chunks_exact(2) {
+        writer
+            .write_sample(i16::from_le_bytes([pair[0], pair[1]]))
+            .map_err(|e| e.to_string())?;
+    }
+    writer.finalize().map_err(|e| e.to_string())?;
     let mut p = crate::background_command("whisper-cli")
         .arg("-m")
         .arg(model)
@@ -105,7 +115,7 @@ fn capture(
     p.stdin
         .take()
         .unwrap()
-        .write_all(&audio.stdout)
+        .write_all(wav.get_ref())
         .map_err(|e| e.to_string())?;
     let o = p.wait_with_output().map_err(|e| e.to_string())?;
     if !o.status.success() {
@@ -240,7 +250,7 @@ fn windows_input(setting: &str, default: Option<String>) -> Result<String, Strin
     }
     let first = match default {
         Some(name) => name,
-        None => devices()?.remove(0),
+        None => return Err("No default microphone available. Refresh devices & models.".into()),
     };
     Ok(format!("audio={first}"))
 }

@@ -153,17 +153,16 @@ impl App {
                 }
                 Msg::Talk(down) => {
                     if !down {
-                        if let Some(tx) = self.stop.take() {
-                            let _ = tx.send(());
-                        }
+                        self.stop = None;
                     } else if self.settings.ptt && !self.busy && self.mode != Overlay::Hidden {
-                        let (tx, rx) = channel();
-                        self.stop = Some(tx);
                         self.busy = true;
-                        self.send_voice = self.settings.voice_send;
-                        let epoch = self.epoch;
-                        let cfg = self.settings.clone();
-                        voice::start(self.tx.clone(), epoch, cfg, Some(rx))
+                        self.send_voice = true;
+                        self.stop = self.audio.start(
+                            self.tx.clone(),
+                            self.epoch,
+                            self.settings.clone(),
+                            true,
+                        );
                     }
                 }
                 Msg::Speech(epoch, r) => {

@@ -339,7 +339,7 @@ impl App {
                     self.a = "Listening…".into();
                     let cfg = self.settings.clone();
                     let epoch = self.epoch;
-                    voice::start(self.tx.clone(), epoch, cfg, None)
+                    self.audio.start(self.tx.clone(), epoch, cfg, false);
                 }
                 if u.add_enabled(!self.q.trim().is_empty(), eg::Button::new("Send"))
                     .clicked()

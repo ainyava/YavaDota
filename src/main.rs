@@ -41,7 +41,7 @@ struct App {
     analysis: Analysis,
     db: Option<rusqlite::Connection>,
     mode_kind: Mode,
-    stop: Option<Sender<()>>,
+    stop: Option<voice::Recording>,
     send_voice: bool,
 
     tx: Sender<Msg>,

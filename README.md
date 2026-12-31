@@ -110,7 +110,7 @@ Map risk requires identifiable hero markers, teams and positions from GSI. Two d
 
 <img src="docs/settings.png" alt="Model, microphone, speech and HUD preferences" width="48%">
 
-Open **Settings** and choose a preset or enter a custom base URL, then enter the model ID and optional key. Changing the endpoint clears the key. Settings apply immediately. **Save settings** stores preferences in `%APPDATA%/yava-dota/settings.json` or `~/.config/yava-dota/settings.json` on Linux. Keys and Auto-coach are session-only. Avoid secrets in the base URL.
+Open **Settings** and choose a preset or enter a custom base URL, then enter the model ID and optional key. Changing the endpoint clears the key. Settings apply immediately. **Save settings** stores preferences in `%APPDATA%/yava-dota/settings.json` or `~/.config/yava-dota/settings.json` on Linux. The current API key is saved in plaintext, including a key supplied through `YAVA_KEY`. Keep this file private. Clear the key and save again to remove it. Auto-coach is session-only. Avoid secrets in the base URL.
 
 Alternatively set these in the shell that launches Yava. Use your server's model ID and API base including any version prefix.
 
@@ -158,7 +158,7 @@ To check Linux input, run `ffmpeg -hide_banner -sources pulse`. Choose a microph
 ffmpeg -hide_banner -f pulse -i default -t 5 -af volumedetect -f null -
 ```
 
-Enable **F7 hold-to-talk** under Settings. Hold F7 anywhere while Yava is visible, then release to transcribe (20-second cap). The default puts the transcript in Coach for review. Opt into sending it automatically with match context if desired. F7 is observed globally and may also activate an existing game binding.
+Enable **F7 hold-to-talk** under Settings. While enabled, Yava keeps the microphone open and discards idle audio. Hold F7 anywhere while Yava is visible to record. On release or after 20 seconds, Yava automatically sends the final transcript with match context and displays the coach’s reply. F7 is observed globally and may also activate an existing game binding.
 
 Alternatively choose **Record 5s**, review the transcript, then **Send**. Enable **Speak answer** for local playback. Audio stays local. A remote coach receives submitted text and context.
 

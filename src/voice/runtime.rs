@@ -41,6 +41,7 @@ pub const VOICES: &[&str] = &[
 
 #[derive(Default)]
 pub struct Runtime {
+    pub(super) input: Option<super::input::Input>,
     pub models: Vec<String>,
     pub devices: Vec<String>,
     discovery: Option<Receiver<Result<Vec<String>, String>>>,
@@ -62,6 +63,7 @@ impl Runtime {
         if self.status.starts_with("Kokoro:") {
             self.worker = None;
         }
+        self.input = None;
         self.path.clear();
     }
     pub fn refresh(&mut self) {
@@ -109,6 +111,16 @@ impl Runtime {
         #[cfg(windows)]
         {
             cfg.default_input = self.devices.first().cloned();
+        }
+        if !cfg.ptt {
+            self.input = None;
+        } else if let Ok(name) = super::device(cfg)
+            && !self
+                .input
+                .as_ref()
+                .is_some_and(|input| input.matches(&name))
+        {
+            self.input = Some(super::input::Input::open(name));
         }
         if self.path != cfg.speech_model {
             self.path = cfg.speech_model.clone();

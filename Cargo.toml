@@ -6,6 +6,7 @@ edition = "2024"
 [dependencies]
 eframe = {version="0.31", default-features=false, features=["glow","x11","default_fonts"]}
 tinyasr="0.1"
+hound="3.5"
 ort={version="=2.0.0-rc.12", default-features=false, features=["std","load-dynamic","api-21"]}
 loqui-g2p="0.4"
 zip={version="4",default-features=false,features=["deflate"]}
@@ -20,7 +21,6 @@ image={version="0.25",default-features=false,features=["png"]}
 x11rb="0.13"
 
 [target.'cfg(windows)'.dependencies]
-hound="3.5"
 windows-sys={version="0.59",features=["Win32_Media_Audio","Win32_Graphics_Gdi","Win32_UI_Input_KeyboardAndMouse","Win32_UI_WindowsAndMessaging"]}
 
 # Keep local speech recognition responsive during development.

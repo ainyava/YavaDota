@@ -17,10 +17,8 @@ pub struct Settings {
     #[serde(skip)]
     pub auto: bool,
     pub ptt: bool,
-    pub voice_send: bool,
     pub cues: bool,
     pub model: String,
-    #[serde(skip)]
     pub key: String,
     #[serde(rename = "whisper")]
     pub speech_model: String,
@@ -46,7 +44,6 @@ impl Default for Settings {
             hud_opacity: 55,
             auto: false,
             ptt: false,
-            voice_send: false,
             cues: true,
             base: "http://127.0.0.1:8080/v1".into(),
             model: String::new(),
@@ -84,11 +81,7 @@ impl Settings {
         if !s.hotkeys.valid() {
             s.hotkeys = Default::default();
         }
-        for (k, v) in [
-            ("YAVA_BASE", &mut s.base),
-            ("YAVA_MODEL", &mut s.model),
-            ("YAVA_MIC", &mut s.mic),
-        ] {
+        for (k, v) in [("YAVA_MODEL", &mut s.model), ("YAVA_MIC", &mut s.mic)] {
             if let Ok(value) = env::var(k) {
                 *v = value
             }
@@ -99,10 +92,41 @@ impl Settings {
         if let Ok(model) = env::var("YAVA_ASR").or_else(|_| env::var("YAVA_WHISPER")) {
             s.speech_model = model;
         }
-        if env::var("YAVA_BASE").is_ok() {
-            s.key = env::var("YAVA_KEY").unwrap_or_default()
+        if let Ok(base) = env::var("YAVA_BASE") {
+            s.apply_endpoint(base, env::var("YAVA_KEY").ok());
         }
         s
+    }
+
+    fn apply_endpoint(&mut self, base: String, key: Option<String>) {
+        if self.base != base {
+            self.key.clear();
+            self.base = base;
+        }
+        if let Some(key) = key {
+            self.key = key;
+        }
+    }
+
+    fn save(&self, path: &std::path::Path) -> std::io::Result<()> {
+        use std::io::Write;
+        let data = serde_json::to_vec_pretty(self)?;
+        fs::create_dir_all(path.parent().unwrap())?;
+        let mut options = fs::OpenOptions::new();
+        options.write(true).create(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.mode(0o600);
+        }
+        let mut file = options.open(path)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            file.set_permissions(fs::Permissions::from_mode(0o600))?;
+        }
+        file.set_len(0)?;
+        file.write_all(&data)
     }
     pub fn ui(&mut self, u: &mut eg::Ui, msg: &mut String, audio: &mut crate::voice::Runtime) {
         u.colored_label(super::M, "BACKGROUND OPACITY");
@@ -154,7 +178,7 @@ impl Settings {
             u.label("Model ID");
             u.text_edit_singleline(&mut self.model);
             u.end_row();
-            u.label("Key · session only");
+            u.label("Key · saved as plaintext");
             u.add(eg::TextEdit::singleline(&mut self.key).password(true));
             u.end_row();
         });
@@ -244,10 +268,7 @@ impl Settings {
             format!("Enable {} hold-to-talk (20s max)", self.hotkeys.0[0]),
         );
         if self.ptt {
-            u.checkbox(
-                &mut self.voice_send,
-                "Send voice transcript with context on release",
-            );
+            u.label("Mic stays open. Release to send the transcript with match context.");
         }
         u.checkbox(&mut self.cues, "Show event notifications");
         u.checkbox(&mut self.speak, "Speak replies locally");
@@ -263,9 +284,7 @@ impl Settings {
         u.add(eg::Slider::new(&mut self.pull, 50..=56).text("Camp pull second"));
         if u.button("Save settings").clicked() {
             let p = path();
-            *msg = match fs::create_dir_all(p.parent().unwrap())
-                .and_then(|_| fs::write(&p, serde_json::to_vec_pretty(self)?))
-            {
+            *msg = match self.save(&p) {
                 Ok(()) => format!("Saved {}", p.display()),
                 Err(e) => e.to_string(),
             };
@@ -275,15 +294,20 @@ impl Settings {
 }
 
 #[test]
-fn secrets_are_session_only() {
+fn key_persists_but_auto_coach_is_session_only() {
     let settings = Settings {
         key: "secret-token".into(),
         auto: true,
         ..Default::default()
     };
     let disk = serde_json::to_string(&settings).unwrap();
-    assert!(!disk.contains("secret-token"));
-    assert!(!serde_json::from_str::<Settings>(&disk).unwrap().auto);
+    assert!(disk.contains("secret-token"));
+    let mut loaded = serde_json::from_str::<Settings>(&disk).unwrap();
+    assert!(!loaded.auto);
+    loaded.apply_endpoint(settings.base, None);
+    assert_eq!(loaded.key, "secret-token");
+    loaded.apply_endpoint("https://example.org/v1".into(), None);
+    assert!(loaded.key.is_empty());
 }
 
 #[test]
