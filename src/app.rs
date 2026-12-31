@@ -122,16 +122,29 @@ impl App {
                         .sort_by(|a, b| stats(b).0.total_cmp(&stats(a).0))
                 }
                 Msg::Meta(Err(e)) => self.patch = e,
+                Msg::Transcript(epoch, text) => {
+                    if epoch == self.epoch {
+                        self.a = format!("Listening… {text}");
+                        self.answer_time = Some(Instant::now());
+                    }
+                }
+                Msg::Reply(epoch, text) => {
+                    if epoch == self.epoch {
+                        self.a = text;
+                        self.answer_time = Some(Instant::now());
+                    }
+                }
+                Msg::Sentence(epoch, text) => {
+                    if epoch == self.epoch && self.settings.speak {
+                        self.audio.speak(&self.settings.voice, &text);
+                    }
+                }
                 Msg::Answer(epoch, a) => {
                     self.busy = false;
                     if epoch != self.epoch {
                         continue;
                     }
-                    if self.settings.speak
-                        && let Ok(text) = &a
-                    {
-                        self.audio.speak(&self.settings.voice, text);
-                    }
+
                     if a.is_err() {
                         self.settings.auto = false
                     }
@@ -150,9 +163,7 @@ impl App {
                         self.send_voice = self.settings.voice_send;
                         let epoch = self.epoch;
                         let cfg = self.settings.clone();
-                        spawn(self.tx.clone(), move || {
-                            Msg::Speech(epoch, voice::capture(cfg, Some(rx)))
-                        })
+                        voice::start(self.tx.clone(), epoch, cfg, Some(rx))
                     }
                 }
                 Msg::Speech(epoch, r) => {
@@ -176,9 +187,7 @@ impl App {
                                     ),
                                 );
                                 self.busy = true;
-                                spawn(self.tx.clone(), move || {
-                                    Msg::Answer(epoch, ai::ask(ctx, q, cfg))
-                                });
+                                ai::start(self.tx.clone(), epoch, ctx, q, cfg);
                                 "Thinking…".into()
                             } else {
                                 self.tab = 3;
@@ -219,9 +228,7 @@ impl App {
             );
             self.busy = true;
             let (cfg, context, epoch) = (self.settings.clone(), self.context(true), self.epoch);
-            spawn(self.tx.clone(), move || {
-                Msg::Answer(epoch, ai::ask(context, prompt, cfg))
-            });
+            ai::start(self.tx.clone(), epoch, context, prompt, cfg);
         }
         if self.tab == 2 && self.patch.is_empty() {
             self.refresh()

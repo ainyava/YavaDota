@@ -140,7 +140,7 @@ done
 cargo run --release
 ```
 
-Select the extracted `.tzf` in Settings or set `YAVA_ASR` to its full path. Keep `silero_vad.onnx` beside it. Existing Whisper paths still work with [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and `whisper-cli` on PATH. Try `ggml-small.en.bin` for English if Whisper Tiny misses words. `YAVA_ASR` overrides `YAVA_WHISPER`. TinyASR loads in the background on startup and when you switch models. **Refresh devices & models** reloads a replaced file. The Whisper CLI still starts for each recording. The speech model dropdown lists files in the Yava configuration folder. Use **Custom model path or microphone → Apply** for another location.
+Select the extracted `.tzf` in Settings or set `YAVA_ASR` to its full path. Keep `silero_vad.onnx` beside it. Existing Whisper paths still work with [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and `whisper-cli` on PATH. Try `ggml-small.en.bin` for English if Whisper Tiny misses words. `YAVA_ASR` overrides `YAVA_WHISPER`. TinyASR loads in the background on startup and when you switch models. Both recording modes show provisional words in the coach display. Only the final transcript can be sent automatically. **Refresh devices & models** reloads a replaced file. The Whisper CLI still starts for each recording. The speech model dropdown lists files in the Yava configuration folder. Use **Custom model path or microphone → Apply** for another location.
 
 ### Local spoken replies
 
@@ -150,7 +150,7 @@ Yava runs Kokoro-82M directly in a Rust worker using ONNX Runtime and loqui-g2p.
 - Windows x64 uses `onnxruntime.dll` and `onnxruntime_providers_shared.dll` from the lib folder in [ONNX Runtime 1.22.0](https://github.com/microsoft/onnxruntime/releases/download/v1.22.0/onnxruntime-win-x64-1.22.0.zip). Playback uses Windows audio directly.
 - Linux x64 uses [ONNX Runtime 1.22.0](https://github.com/microsoft/onnxruntime/releases/download/v1.22.0/onnxruntime-linux-x64-1.22.0.tgz). Copy the actual `lib/libonnxruntime.so.1.22.0` file as `libonnxruntime.so` and install FFmpeg with `ffplay` for playback.
 
-Enable **Speak replies locally**, choose an English voice and click **Test voice**. Save settings to preload Kokoro at launch. Changing the voice reuses the loaded model. Disabling speech releases it. Replies appear while speech is generated locally.
+Enable **Speak replies locally**, choose an English voice and click **Test voice**. Kokoro loads at launch and stays in memory even when speech is off. Muting clears queued speech. The coach requests streaming replies and reads each sentence as it arrives. Providers that return a single JSON reply still work.
 
 To check Linux input, run `ffmpeg -hide_banner -sources pulse`. Choose a microphone source name in Settings, avoiding monitor sources. With remote desktop, enable microphone forwarding in the client. Speak during this five-second test. A flat or silent level indicates an input problem before transcription.
 

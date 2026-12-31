@@ -339,9 +339,7 @@ impl App {
                     self.a = "Listening…".into();
                     let cfg = self.settings.clone();
                     let epoch = self.epoch;
-                    spawn(self.tx.clone(), move || {
-                        Msg::Speech(epoch, speech::record(cfg))
-                    })
+                    voice::start(self.tx.clone(), epoch, cfg, None)
                 }
                 if u.add_enabled(!self.q.trim().is_empty(), eg::Button::new("Send"))
                     .clicked()
@@ -352,9 +350,7 @@ impl App {
                     self.busy = true;
                     self.a = "Thinking…".into();
                     let epoch = self.epoch;
-                    spawn(self.tx.clone(), move || {
-                        Msg::Answer(epoch, ai::ask(context, q, s))
-                    })
+                    ai::start(self.tx.clone(), epoch, context, q, s)
                 }
                 u.checkbox(&mut self.settings.speak, "Speak answer");
             });

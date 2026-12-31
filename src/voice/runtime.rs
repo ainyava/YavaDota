@@ -53,7 +53,15 @@ pub struct Runtime {
 }
 
 impl Runtime {
+    pub fn silence(&mut self) {
+        if let Some(worker) = &mut self.worker {
+            worker.clear();
+        }
+    }
     pub fn reload(&mut self) {
+        if self.status.starts_with("Kokoro:") {
+            self.worker = None;
+        }
         self.path.clear();
     }
     pub fn refresh(&mut self) {
@@ -106,7 +114,7 @@ impl Runtime {
             self.path = cfg.speech_model.clone();
             self.custom = self.path.clone();
             cfg.cache = Default::default();
-            if self.path.ends_with(".tzf") {
+            if self.path.trim().ends_with(".tzf") {
                 let path = self.path.clone();
                 let cache = cfg.cache.clone();
                 thread::spawn(move || {
@@ -114,16 +122,13 @@ impl Runtime {
                 });
             }
         }
-        if cfg.speak != self.enabled {
-            self.enabled = cfg.speak;
-            self.worker = cfg
-                .speak
-                .then(|| super::kokoro::Worker::start(cfg.voice.clone()));
-            self.status = if cfg.speak {
-                "Loading Kokoro-82M…".into()
-            } else {
-                String::new()
-            };
+        if self.enabled && !cfg.speak {
+            self.silence();
+        }
+        self.enabled = cfg.speak;
+        if self.worker.is_none() {
+            self.worker = Some(super::kokoro::Worker::start(cfg.voice.clone()));
+            self.status = "Loading Kokoro-82M…".into();
         }
         if let Some(worker) = &self.worker {
             for result in worker.messages.try_iter() {
@@ -139,7 +144,7 @@ impl Runtime {
         if let Some(worker) = &self.worker
             && !worker.speak(voice, text)
         {
-            self.status = "Kokoro busy or unavailable. Check model files and toggle speech.".into();
+            self.status = "Kokoro: Check model files and refresh devices & models.".into();
         }
     }
 }

@@ -2,12 +2,25 @@ mod kokoro;
 mod runtime;
 pub use runtime::*;
 use std::{io::Write, process::Stdio};
-pub fn record(settings: super::Settings) -> Result<String, String> {
-    capture(settings, None)
-}
-pub fn capture(
+pub fn start(
+    tx: std::sync::mpsc::Sender<crate::Msg>,
+    epoch: u64,
     settings: super::Settings,
     stop: Option<std::sync::mpsc::Receiver<()>>,
+) {
+    crate::spawn(tx.clone(), move || {
+        crate::Msg::Speech(
+            epoch,
+            capture(settings, stop, |text| {
+                let _ = tx.send(crate::Msg::Transcript(epoch, text));
+            }),
+        )
+    })
+}
+fn capture(
+    settings: super::Settings,
+    stop: Option<std::sync::mpsc::Receiver<()>>,
+    update: impl FnMut(String),
 ) -> Result<String, String> {
     let model = std::path::Path::new(settings.speech_model.trim());
     let tiny = model.extension().is_some_and(|ext| ext == "tzf");
@@ -41,6 +54,8 @@ pub fn capture(
             "16000",
             "-ac",
             "1",
+            "-flush_packets",
+            "1",
             "-f",
             if tiny { "s16le" } else { "wav" },
             "-",
@@ -57,19 +72,27 @@ pub fn capture(
             let _ = input.write_all(b"q");
         });
     }
-    let audio = audio.wait_with_output().map_err(|e| e.to_string())?;
+    let pcm = tiny.then(|| audio.stdout.take().unwrap());
+    // Drain stderr concurrently with decoding, including on device errors.
+    let (audio, transcript) = std::thread::scope(|scope| {
+        let waiter = scope.spawn(move || audio.wait_with_output());
+        let transcript = pcm.map(|pipe| transcribe(model, pipe, &settings.cache, update));
+        (waiter.join().unwrap(), transcript)
+    });
+    let audio = audio.map_err(|e| e.to_string())?;
     if !audio.status.success() {
         return Err(format!(
             "Microphone {device}: {}",
             String::from_utf8_lossy(&audio.stderr).trim()
         ));
     }
+    if let Some(result) = transcript {
+        return result;
+    }
     if audio.stdout.is_empty() || audio.stdout.iter().all(|b| *b == 0) {
         return Err("No microphone signal. Check the input device and mute setting.".into());
     }
-    if tiny {
-        return transcribe(model, &audio.stdout, &settings.cache);
-    }
+
     let mut p = crate::background_command("whisper-cli")
         .arg("-m")
         .arg(model)
@@ -106,22 +129,86 @@ fn load(model: &std::path::Path) -> Result<tinyasr::Models, String> {
     models.set_threads(std::thread::available_parallelism().map_or(1, |n| n.get().min(4)));
     Ok(models)
 }
-fn transcribe(model: &std::path::Path, pcm: &[u8], cache: &Cache) -> Result<String, String> {
-    let models = cache
-        .get_or_init(|| load(model))
-        .as_ref()
-        .map_err(Clone::clone)?;
-    let samples: Vec<_> = pcm
-        .chunks_exact(2)
-        .map(|p| i16::from_le_bytes([p[0], p[1]]) as f32 / 32768.0)
-        .collect();
-    let mut text = String::new();
-    for word in tinyasr::Transcription::new(models, &samples, &[], tinyasr::DEFAULT_BEAM).flatten()
-    {
+fn append(text: &mut String, words: Vec<tinyasr::Word>) {
+    for word in words {
         if !text.is_empty() && !word.join {
             text.push(' ');
         }
         text.push_str(&word.text);
+    }
+}
+
+fn transcribe(
+    model: &std::path::Path,
+    mut pcm: impl std::io::Read,
+    cache: &Cache,
+    mut update: impl FnMut(String),
+) -> Result<String, String> {
+    let models = cache
+        .get_or_init(|| load(model))
+        .as_ref()
+        .map_err(Clone::clone)?;
+    let start = std::time::Instant::now();
+    let mut session = tinyasr::Session::new(
+        models,
+        &[],
+        tinyasr::Options {
+            clock: Some(Box::new(move || start.elapsed().as_secs_f64())),
+            ..Default::default()
+        },
+    );
+    let mut text = String::new();
+    let mut buf = [0; 3200];
+    let mut carry = 0;
+    let mut signal = false;
+    loop {
+        let n = pcm.read(&mut buf[carry..]).map_err(|e| e.to_string())?;
+        let events = if n == 0 {
+            session.finish()
+        } else {
+            let len = n + carry;
+            let samples: Vec<_> = buf[..len]
+                .chunks_exact(2)
+                .map(|p| i16::from_le_bytes([p[0], p[1]]) as f32 / 32768.)
+                .collect();
+            signal |= samples.iter().any(|&v| v != 0.);
+            carry = len % 2;
+            if carry != 0 {
+                buf[0] = buf[len - 1];
+            }
+            session.push(&samples)
+        };
+        let mut preview = None;
+        for event in events {
+            use tinyasr::Event::*;
+            match event {
+                Commit(words) => {
+                    append(&mut text, words);
+                    preview = Some(text.clone());
+                }
+                Replace(words) => {
+                    text.clear();
+                    append(&mut text, words);
+                    preview = Some(text.clone());
+                }
+                Partial { open, tail } => {
+                    let mut live = text.clone();
+                    append(&mut live, open);
+                    append(&mut live, tail);
+                    preview = Some(live);
+                }
+                _ => {}
+            }
+        }
+        if n == 0 {
+            break;
+        }
+        if let Some(live) = preview {
+            update(live);
+        }
+    }
+    if !signal {
+        return Err("No microphone signal. Check the input device and mute setting.".into());
     }
     if text.trim().is_empty() {
         return Err("TinyASR detected no speech. Check the microphone and model language.".into());
@@ -136,8 +223,9 @@ fn english_recording() {
     let pcm = std::fs::read(std::env::var("YAVA_TEST_PCM").unwrap()).unwrap();
     let text = transcribe(
         std::path::Path::new(&super::Settings::load().speech_model),
-        &pcm,
+        &pcm[..],
         &Cache::default(),
+        |s| println!("{s}"),
     )
     .unwrap();
     println!("{text}");

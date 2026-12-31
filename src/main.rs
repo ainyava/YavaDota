@@ -17,7 +17,6 @@ use gsi::status;
 use platform::hotkeys;
 use settings::Settings;
 use ui::panels;
-use voice as speech;
 
 use ai::Msg;
 use eframe::egui::{self as eg, Color32 as C, RichText as R, ViewportCommand as Cmd};
@@ -187,6 +186,7 @@ impl App {
         };
         self.draft_key.clear();
         self.last_draft.clear();
+        self.audio.silence();
         self.epoch += 1;
         self.next_tip = 0;
         self.analysis = Default::default();

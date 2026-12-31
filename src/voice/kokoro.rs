@@ -8,7 +8,7 @@ use std::{
     sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
-        mpsc::{self, Receiver, SyncSender},
+        mpsc::{self, Receiver, Sender, SyncSender},
     },
 };
 
@@ -92,7 +92,13 @@ impl Engine {
         Ok(g2p.as_ref().unwrap())
     }
 
-    fn speak(&mut self, voice: &str, text: &str, cancel: &AtomicBool) -> Result<()> {
+    fn speak(
+        &mut self,
+        voice: &str,
+        text: &str,
+        cancel: &Arc<AtomicBool>,
+        playback: &SyncSender<(Arc<AtomicBool>, Vec<f32>)>,
+    ) -> Result<()> {
         let phonemes = self.select(voice)?.phonemize(text);
         let tokens: Vec<i64> = phonemes
             .chars()
@@ -120,7 +126,7 @@ impl Engine {
                 return Err("Kokoro generated silent audio".into());
             }
             if !cancel.load(Ordering::Relaxed) {
-                play(audio)?;
+                playback.send((cancel.clone(), audio.to_vec()))?;
             }
             rest = &rest[n..];
         }
@@ -202,31 +208,36 @@ fn play(samples: &[f32]) -> Result<()> {
 }
 
 pub struct Worker {
-    requests: SyncSender<(String, String)>,
+    requests: Sender<(String, String, Arc<AtomicBool>)>,
     cancel: Arc<AtomicBool>,
     pub messages: Receiver<std::result::Result<(), String>>,
 }
 
 impl Worker {
     pub fn start(initial: String) -> Self {
-        let (requests, rx) = mpsc::sync_channel::<(String, String)>(2);
+        let (requests, rx) = mpsc::channel::<(String, String, Arc<AtomicBool>)>();
         let (tx, messages) = mpsc::channel();
         let cancel = Arc::new(AtomicBool::new(false));
-        let stop = cancel.clone();
+        let (playback, clips) = mpsc::sync_channel::<(Arc<AtomicBool>, Vec<f32>)>(1);
+        let status = tx.clone();
+        std::thread::spawn(move || {
+            for (stop, samples) in clips {
+                if !stop.load(Ordering::Relaxed) {
+                    let _ = status.send(play(&samples).map_err(|e| e.to_string()));
+                }
+            }
+        });
         std::thread::spawn(move || {
             let run = || -> Result<()> {
                 let mut engine = Engine::new()?;
                 engine.select(&initial)?;
                 tx.send(Ok(()))?;
-                for (voice, text) in rx {
-                    if stop.load(Ordering::Relaxed) {
-                        break;
+                for (voice, text, stop) in rx {
+                    if !stop.load(Ordering::Relaxed)
+                        && let Err(e) = engine.speak(&voice, &text, &stop, &playback)
+                    {
+                        tx.send(Err(e.to_string()))?;
                     }
-                    tx.send(
-                        engine
-                            .speak(&voice, &text, &stop)
-                            .map_err(|e| e.to_string()),
-                    )?;
                 }
                 Ok(())
             };
@@ -240,8 +251,15 @@ impl Worker {
             messages,
         }
     }
+    pub fn clear(&mut self) {
+        self.cancel.store(true, Ordering::Relaxed);
+        self.cancel = Arc::new(AtomicBool::new(false));
+    }
+
     pub fn speak(&self, voice: &str, text: &str) -> bool {
-        self.requests.try_send((voice.into(), text.into())).is_ok()
+        self.requests
+            .send((voice.into(), text.into(), self.cancel.clone()))
+            .is_ok()
     }
 }
 impl Drop for Worker {
