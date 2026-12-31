@@ -3,6 +3,7 @@
 mod ai;
 mod app;
 mod conversation;
+mod dem;
 mod engine;
 mod gsi;
 mod mastery;
@@ -40,6 +41,7 @@ struct App {
     #[cfg(windows)]
     notifications: platform::alerts::Alerts,
     replay: bool,
+    demo: dem::Review,
     recorder: Option<std::fs::File>,
     draft_key: String,
     last_draft: String,
@@ -143,6 +145,7 @@ impl App {
             analysis: Default::default(),
             db,
             replay: replay.is_some(),
+            demo: Default::default(),
             recorder,
             draft_key: String::new(),
             last_draft: String::new(),

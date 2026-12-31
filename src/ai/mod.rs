@@ -70,7 +70,7 @@ fn sentences(pending: &mut String, mut emit: impl FnMut(&str)) {
     pending.drain(..start);
 }
 
-fn ask(
+pub(crate) fn ask(
     context: String,
     q: String,
     settings: super::Settings,

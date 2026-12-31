@@ -73,6 +73,8 @@ impl App {
         }
     }
     pub fn training(&mut self, u: &mut eg::Ui) {
+        self.demo.show(u, &self.settings);
+        u.separator();
         let st = storage::Stats::from(&self.state);
         u.colored_label(M, "PERSONAL PACE");
         u.label(format!(

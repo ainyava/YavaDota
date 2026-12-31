@@ -84,7 +84,20 @@ Start in **Player**. Changing mode in Settings clears the active session and dis
 | Practice | Local feed with a 60-second last-hit drill in Review. Practice results stay separate from progression. |
 | Spectator / Replay | Open Live while observing a Dota feed with nested team2/team3 hero or player objects. Shows observed team net worth, KDA, hero and item icons. The strip uses Radiant and Dire. |
 
-A mode switch cannot unlock missing fields. Player and Practice reject nested observer feeds. Spectator mode ignores normal player snapshots. Select it before opening a replay in Dota. Yava does not parse .dem files.
+A mode switch cannot unlock missing fields. Player and Practice reject nested observer feeds. Spectator mode ignores normal player snapshots. Select it before opening a replay in Dota.
+
+### Replay analysis
+
+Open **Review**, drop an extracted Dota 2 Source 2 `.dem` onto the window or paste its path, then click **Analyze**. Extract `.dem.bz2` archives first. Parsing runs locally in the background. The report stays in memory and leaves live coaching and personal history unchanged.
+
+Choose **Select my hero** and check the suggested position. Yava defaults to the first matching role in its hero list. Pick a death event to review the preceding 30 seconds, rotation tradeoffs, matchup risks, item options and logged purchases. Rotation advice uses role and event context. The parser does not track movement, vision, cooldowns or complete inventories.
+
+Local advice works offline. Two optional buttons use network services.
+
+- **Load builds from OpenDota** requests popular items by game stage using the selected hero ID. These counts cover multiple roles.
+- **Ask replay coach** sends your question, hero, role, lineups, purchase log for that hero, personal deaths, events within 30 seconds of the selected moment and local advice to the AI provider in Settings. Leave the question blank for a general review. The app excludes the raw replay, file path, match ID, player names and live chat history. Each question is independent.
+
+The report shows match ID, winner, replay length, lineups and observed deaths per hero. The timeline lists the attacking unit and victim using combat log timestamps, which can differ from the in-game clock. Counts exclude flagged illusions and may differ from the scoreboard if events are missing or a hero reincarnates.
 
 ## 🧭 Make a decision
 

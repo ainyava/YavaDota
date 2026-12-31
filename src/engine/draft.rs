@@ -119,7 +119,7 @@ fn contains(list: &str, name: &str) -> bool {
 
 // Targets, answers, and the mechanism behind the matchup.
 
-fn counter(target: &str, answer: &str) -> Option<&'static str> {
+pub(crate) fn counter(target: &str, answer: &str) -> Option<&'static str> {
     DATA.matchups
         .iter()
         .find(|(t, a, _)| contains(t, target) && contains(a, answer))
