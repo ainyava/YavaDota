@@ -112,21 +112,7 @@ impl App {
                         c.send_viewport_cmd(Cmd::Close);
                         continue;
                     }
-                    self.mode = if k == 0 {
-                        u32::from(self.mode == 0)
-                    } else if self.mode == 2 {
-                        0
-                    } else {
-                        2
-                    };
-                    c.send_viewport_cmd(Cmd::MousePassthrough(self.mode != 0));
-                    c.send_viewport_cmd(Cmd::InnerSize(eg::vec2(
-                        496.,
-                        if self.mode == 0 { 672. } else { 226. },
-                    )));
-                    if self.mode == 0 {
-                        c.send_viewport_cmd(Cmd::Focus)
-                    }
+                    self.set_overlay(c, self.mode.toggle(k == 0));
                 }
                 Msg::Meta(Ok((v, p))) => {
                     self.patch = p;
@@ -152,7 +138,7 @@ impl App {
                         if let Some(tx) = self.stop.take() {
                             let _ = tx.send(());
                         }
-                    } else if self.settings.ptt && !self.busy && self.mode != 2 {
+                    } else if self.settings.ptt && !self.busy && self.mode != Overlay::Hidden {
                         let (tx, rx) = channel();
                         self.stop = Some(tx);
                         self.busy = true;
@@ -176,7 +162,7 @@ impl App {
                     self.a = match r {
                         Ok(t) => {
                             self.q = t;
-                            if send && self.mode != 2 && !self.q.trim().is_empty() {
+                            if send && self.mode != Overlay::Hidden && !self.q.trim().is_empty() {
                                 let (cfg, q, ctx) = (
                                     self.settings.clone(),
                                     self.q.clone(),
@@ -204,7 +190,7 @@ impl App {
                 }
             }
         }
-        if self.mode == 2 {
+        if self.mode == Overlay::Hidden {
             return;
         }
         if self.settings.auto

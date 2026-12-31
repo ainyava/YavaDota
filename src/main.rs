@@ -29,6 +29,8 @@ const M: C = C::from_rgb(89, 230, 190);
 const GOLD: C = C::from_rgb(255, 191, 110);
 use engine::analysis::{Analysis, Mode};
 struct App {
+    #[cfg(windows)]
+    notifications: platform::alerts::Alerts,
     replay: bool,
     recorder: Option<std::fs::File>,
     draft_key: String,
@@ -46,7 +48,7 @@ struct App {
     state: V,
     last: Option<Instant>,
     err: String,
-    mode: u32,
+    mode: Overlay,
     tab: usize,
     rule: usize,
     heroes: Vec<V>,
@@ -108,10 +110,10 @@ impl App {
                 let _ = s.send(Msg::Error(e.to_string()));
             }
         });
-        let s = tx.clone();
-        thread::spawn(move || hotkeys::ptt(s));
         let shot = std::env::var("YAVA_SCREENSHOT").ok();
         Self {
+            #[cfg(windows)]
+            notifications: Default::default(),
             icons: Default::default(),
             analysis: Default::default(),
             db: storage::open().ok(),
@@ -131,7 +133,7 @@ impl App {
             state: V::Null,
             last: None,
             err: String::new(),
-            mode: 0,
+            mode: Overlay::Menu,
             tab: if shot.as_deref() == Some("review") {
                 6
             } else if shot.as_deref() == Some("live") {
@@ -196,18 +198,40 @@ impl eframe::App for App {
     fn update(&mut self, c: &eg::Context, _: &mut eframe::Frame) {
         c.request_repaint_after(Duration::from_millis(80));
         self.process(c);
-        if self.mode == 2 {
+        self.draw_notifications(c);
+        if self.mode == Overlay::Hidden {
             return;
         }
+        let menu = self.mode == Overlay::Menu;
+        let opacity = if menu {
+            self.settings.menu_opacity
+        } else {
+            self.settings.hud_opacity
+        };
+        let alpha = (opacity.min(100) as f32 * 2.55).round() as u8;
+        let visuals = ui::overlay_visuals(alpha);
+        if c.style().visuals != visuals {
+            c.set_visuals(visuals);
+        }
         eg::CentralPanel::default()
-            .frame(
+            .frame(eg::Frame::NONE)
+            .show(c, |u| {
                 eg::Frame::new()
-                    .inner_margin(20)
-                    .corner_radius(17)
-                    .fill(C::from_rgba_unmultiplied(13, 23, 36, 243))
-                    .stroke(eg::Stroke::new(1., C::from_rgb(52, 86, 96))),
-            )
-            .show(c, |u| self.draw(u));
+                    .inner_margin(if menu { 20 } else { 12 })
+                    .corner_radius(12)
+                    .fill(C::from_rgba_unmultiplied(9, 17, 28, alpha))
+                    .stroke(eg::Stroke::new(
+                        1.,
+                        C::from_rgba_unmultiplied(93, 161, 168, alpha / 2),
+                    ))
+                    .show(u, |u| {
+                        u.set_min_width(u.available_width());
+                        if menu {
+                            u.set_min_height(u.available_height());
+                        }
+                        self.draw(u)
+                    });
+            });
         if let Some(path) = &self.shot
             && c.input(|i| i.time) > 2.
             && (self.tab != 2 || !self.heroes.is_empty())
@@ -250,11 +274,6 @@ fn main() -> eframe::Result {
             ..Default::default()
         },
         Box::new(|cc| {
-            let mut v = eg::Visuals::dark();
-            v.selection.bg_fill = C::from_rgb(23, 103, 95);
-            v.widgets.inactive.weak_bg_fill = C::from_rgb(33, 47, 64);
-            v.override_text_color = Some(C::from_rgb(223, 234, 242));
-            cc.egui_ctx.set_visuals(v);
             cc.egui_ctx
                 .all_styles_mut(|s| s.text_styles.values_mut().for_each(|f| f.size += 2.));
             Ok(Box::new(App::new()))
@@ -275,4 +294,49 @@ fn pub_rates() {
         (55., 20000)
     );
     assert_eq!(stats(&V::Null), (0., 0));
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Overlay {
+    Menu,
+    Moving,
+    Hud,
+    Hidden,
+}
+
+impl Overlay {
+    fn toggle(self, f8: bool) -> Self {
+        match (self, f8) {
+            (Self::Menu | Self::Moving, true) => Self::Hud,
+            (Self::Hidden, _) | (Self::Hud, true) => Self::Menu,
+            _ => Self::Hidden,
+        }
+    }
+}
+
+impl App {
+    fn set_overlay(&mut self, c: &eg::Context, mode: Overlay) {
+        self.mode = mode;
+        c.send_viewport_cmd(Cmd::MousePassthrough(matches!(
+            mode,
+            Overlay::Hud | Overlay::Hidden
+        )));
+        c.send_viewport_cmd(Cmd::InnerSize(eg::vec2(
+            496.,
+            if mode == Overlay::Menu { 672. } else { 226. },
+        )));
+    }
+}
+
+#[test]
+fn overlay_shortcuts() {
+    use Overlay::*;
+    assert_eq!(Moving.toggle(true), Hud);
+    assert_eq!(Hud.toggle(true), Menu);
+    assert_eq!(Menu.toggle(true), Hud);
+    for mode in [Moving, Menu, Hud] {
+        assert_eq!(mode.toggle(false), Hidden);
+    }
+    assert_eq!(Hidden.toggle(false), Menu);
+    assert_eq!(Hidden.toggle(true), Menu);
 }

@@ -28,6 +28,8 @@ explorer.exe "$(wslpath -w target/x86_64-pc-windows-gnu/release)"
 
 Copy yava-dota.exe to Windows and run it there with Dota in borderless windowed mode. Use the Windows Steam installation for the GSI file. Set coach variables in Windows before launching. Optional voice needs Windows builds of FFmpeg, whisper-cli and espeak-ng. Run `ffmpeg -list_devices true -f dshow -i dummy` in PowerShell and set `$env:YAVA_MIC` to the exact audio device name without the audio= prefix. Use a Windows path for YAVA_WHISPER.
 
+Yava uses an always-on-top desktop window. True exclusive fullscreen bypasses that window. On Windows, Dota’s fullscreen setting may still work when [Fullscreen Optimizations](https://devblogs.microsoft.com/directx/demystifying-full-screen-optimizations/) keeps desktop composition available. If Yava disappears when Dota has focus, use borderless windowed mode.
+
 ### Linux
 
 Use a composited X11 desktop with OpenGL and Dota in borderless windowed mode. Exclusive fullscreen and native Wayland are unsupported. Install current stable Rust with Cargo. On Debian or Ubuntu run
@@ -39,14 +41,20 @@ cargo run --release
 
 ### Controls
 
-Drag **YAVA** to reposition. These shortcuts are grabbed globally while running, so clear conflicting game or desktop bindings first.
+Drag the menu header to move the overlay. For precise placement, click **Move HUD**, drag the compact header, then press **F8** to lock the HUD and pass clicks through to Dota. The menu and HUD share a position for the session.
+
+Under **Settings**, adjust background opacity separately for the menu (82% by default) and HUD (55%). Text boxes, buttons and other controls follow the background opacity. Text stays opaque. Click **Save settings** at the bottom to keep the values across launches.
+
+Yava observes these keys globally without reserving them. The focused app also receives them, so shared bindings can trigger both actions. Holding Shift, Ctrl, Alt or Super while pressing F8–F10 skips Yava’s action. Opening the menu by hotkey leaves focus with the current app until you click the menu.
 
 | Key | Action |
 | --- | --- |
 | F7 | Hold to talk after enabling it in Settings |
-| F8 | Switch between interactive menu and click-through HUD |
-| F9 | Hide overlay or reopen menu |
+| F8 | Switch menu / HUD or lock the HUD after moving |
+| F9 | Hide menu and HUD or reopen menu |
 | F10 | Quit |
+
+Active notifications appear as separate click-through text near the top center of the screen, including while F9 hides the menu and HUD. Event cues expire after eight game seconds. Timing reminders follow their own countdowns. During fights, only the highest-priority active alert is shown. Adjust event notifications and reminders in Settings.
 
 ## 📡 Connect Dota
 
@@ -113,7 +121,7 @@ export YAVA_MODEL=your-model-id
 cargo run --release
 ```
 
-Use HTTPS for remote providers. **Send** posts the question and previewed context to Chat Completions. This includes available clock, score, hero condition, economy, KDA, abilities, inventory, observed and entered lineups, selected role, loaded builds and estimated Roshan window. Steam IDs and raw GSI payloads are excluded. Prior chat is not included.
+Use HTTPS for remote providers. **Send** posts the question and previewed context to Chat Completions. This includes available clock, score, hero condition, economy, KDA, abilities, inventory, observed and entered lineups, selected role, loaded builds and estimated Roshan window. Coach context also includes the five most recently saved nonempty drafts from other matches, newest first. Each side combines observed and manually entered picks. These historical lineups are included in manual, voice and automatic requests to your configured provider. Historical match IDs, Steam IDs and raw GSI payloads are excluded. Prior chat is not included.
 
 **Auto-coach** sends a separate short prompt with this context during active play, starting immediately and then every 120 game seconds. Level changes, major inventory changes, deaths, farming pace and Roshan preparation can trigger earlier prompts, with a 30-game-second minimum between automatic requests. The context includes recent events, death review, purchase observations, skill and farming advice and personal benchmarks. Provider fees may apply. Hiding the overlay pauses new automatic requests. In-flight requests can still complete. A detected match reset or provider error disables automatic requests. Verify model advice against in-game tooltips.
 

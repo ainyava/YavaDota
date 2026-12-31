@@ -173,6 +173,9 @@ impl App {
             V::Null
         };
         json!({
+            "previous_drafts_newest_first": self.db.as_ref()
+                .and_then(|db| storage::previous_drafts(db, &self.game.match_id).ok())
+                .unwrap_or_default(),
             "inventory_changes":self.analysis.purchases,
             "challenge":self.analysis.goal,
 

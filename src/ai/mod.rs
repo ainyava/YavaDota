@@ -37,7 +37,7 @@ pub fn ask(context: String, q: String, settings: super::Settings) -> Result<Stri
     if model.trim().is_empty() {
         return Err("Choose a model in Settings".into());
     }
-    let body = json!({"model":model,"messages":[{"role":"system","content":"Coach Dota 2 in 60 words. Give a choice, timing and tradeoff. Never assume hidden information or invent patch changes."},{"role":"user","content":format!("{context}\n{q}")}]});
+    let body = json!({"model":model,"messages":[{"role":"system","content":"Coach Dota 2 in 60 words. Give a choice, timing and tradeoff. Use previous drafts only as historical context. Never infer current picks or match outcomes from history. Never assume hidden information or invent patch changes."},{"role":"user","content":format!("{context}\n{q}")}]});
     let url = reqwest::Url::parse(&base).map_err(|_| "Invalid provider URL")?;
     let local = matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "[::1]"));
     let client = if local {

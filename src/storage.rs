@@ -141,3 +141,73 @@ fn reconnect() {
     assert!(live.enemies.contains("Riki"));
     assert_eq!(plan.allies, "Axe");
 }
+
+// save_draft replaces the row whenever a lineup changes, so rowid tracks save order.
+pub fn previous_drafts(db: &Connection, current: &str) -> rusqlite::Result<Vec<V>> {
+    let mut stmt = db.prepare("SELECT lineup FROM drafts WHERE game <> ? ORDER BY rowid DESC")?;
+    let mut history = Vec::new();
+    let mut rows = stmt.query([current])?;
+    while let Some(row) = rows.next()? {
+        let Ok(raw) = row.get::<_, String>(0) else {
+            continue;
+        };
+        let Ok((allies, enemies, manual_a, manual_e)) =
+            serde_json::from_str::<(Vec<String>, Vec<String>, String, String)>(&raw)
+        else {
+            continue;
+        };
+        let merge = |observed: Vec<String>, manual: &str| {
+            let mut picks = Vec::<String>::new();
+            for name in observed
+                .iter()
+                .map(String::as_str)
+                .chain(manual.split(','))
+                .map(str::trim)
+            {
+                if !name.is_empty() && !picks.iter().any(|p| p.eq_ignore_ascii_case(name)) {
+                    picks.push(name.chars().take(48).collect());
+                    if picks.len() == 5 {
+                        break;
+                    }
+                }
+            }
+            picks
+        };
+        let allies = merge(allies, &manual_a);
+        let enemies = merge(enemies, &manual_e);
+        if allies.is_empty() && enemies.is_empty() {
+            continue;
+        }
+        history.push(serde_json::json!({"allies":allies,"enemies":enemies}));
+        if history.len() == 5 {
+            break;
+        }
+    }
+    Ok(history)
+}
+
+#[test]
+fn coach_draft_history() {
+    let db = Connection::open_in_memory().unwrap();
+    schema(&db).unwrap();
+    let mut game = crate::live::Live::default();
+    let mut plan = crate::panels::Plan::default();
+    for i in 0..7 {
+        plan.enemies = format!("Hero {i}");
+        save_draft(&db, &i.to_string(), &game, &plan).unwrap();
+    }
+    game.allies.insert("Axe".into());
+    plan.allies = "axe, Lina".into();
+    save_draft(&db, "private-id", &game, &plan).unwrap();
+    save_draft(&db, "empty", &Default::default(), &Default::default()).unwrap();
+    db.execute("INSERT INTO drafts VALUES('bad','oops')", [])
+        .unwrap();
+    let history = previous_drafts(&db, "6").unwrap();
+    assert_eq!(history.len(), 5);
+    assert_eq!(
+        history[0],
+        serde_json::json!({"allies":["Axe","Lina"],"enemies":["Hero 6"]})
+    );
+    assert_eq!(history[1]["enemies"][0], "Hero 5");
+    assert_eq!(history[4]["enemies"][0], "Hero 2");
+}

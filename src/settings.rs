@@ -5,6 +5,8 @@ use std::{env, fs, path::PathBuf};
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
+    pub menu_opacity: u8,
+    pub hud_opacity: u8,
     pub base: String,
     #[serde(skip)]
     pub auto: bool,
@@ -29,6 +31,8 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self {
+            menu_opacity: 82,
+            hud_opacity: 55,
             auto: false,
             ptt: false,
             voice_send: false,
@@ -79,6 +83,18 @@ impl Settings {
         s
     }
     pub fn ui(&mut self, u: &mut eg::Ui, msg: &mut String) {
+        u.colored_label(super::M, "BACKGROUND OPACITY");
+        u.add(
+            eg::Slider::new(&mut self.menu_opacity, 30..=100)
+                .suffix("%")
+                .text("Menu"),
+        );
+        u.add(
+            eg::Slider::new(&mut self.hud_opacity, 0..=100)
+                .suffix("%")
+                .text("HUD"),
+        );
+        u.separator();
         u.colored_label(super::M, "OPENAI COMPATIBLE");
         u.horizontal(|u| {
             for (label, url) in [
@@ -158,4 +174,14 @@ fn secrets_are_session_only() {
     let disk = serde_json::to_string(&settings).unwrap();
     assert!(!disk.contains("secret-token"));
     assert!(!serde_json::from_str::<Settings>(&disk).unwrap().auto);
+}
+
+#[test]
+fn opacity_defaults_and_save() {
+    let mut settings: Settings = serde_json::from_str("{}").unwrap();
+    assert_eq!((settings.menu_opacity, settings.hud_opacity), (82, 55));
+    settings.menu_opacity = 95;
+    settings.hud_opacity = 0;
+    let saved: Settings = serde_json::from_value(serde_json::to_value(settings).unwrap()).unwrap();
+    assert_eq!((saved.menu_opacity, saved.hud_opacity), (95, 0));
 }

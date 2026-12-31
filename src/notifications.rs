@@ -36,3 +36,47 @@ fn priority_and_cooldown() {
     assert_eq!(n.current(34, true), Some("low"));
     assert_eq!(n.current(43, false), None)
 }
+
+// UpdateLayeredWindow expects premultiplied BGRA. Only the glyphs and
+// their one-pixel black outline receive nonzero opacity.
+#[cfg(any(windows, test))]
+pub fn apply_alpha(pixels: &mut [u32], width: usize, first_end: usize) {
+    let mask: Vec<_> = pixels.iter().map(|p| p & 255).collect();
+    for (i, pixel) in pixels.iter_mut().enumerate() {
+        let coverage = mask[i];
+        let mut alpha = coverage;
+        if i % width > 0 {
+            alpha = alpha.max(mask[i - 1]);
+        }
+        if i % width + 1 < width {
+            alpha = alpha.max(mask[i + 1]);
+        }
+        if i >= width {
+            alpha = alpha.max(mask[i - width]);
+        }
+        if i + width < mask.len() {
+            alpha = alpha.max(mask[i + width]);
+        }
+        let [r, g, b, _] = if i / width < first_end {
+            crate::GOLD
+        } else {
+            crate::C::WHITE
+        }
+        .to_array();
+        let scale = |c: u8| u32::from(c) * coverage / 255;
+        *pixel = (alpha << 24) | (scale(r) << 16) | (scale(g) << 8) | scale(b);
+    }
+}
+
+#[test]
+fn empty_pixels_are_transparent() {
+    let mut pixels = [0xff000000; 25];
+    pixels[7] = 0xffffff;
+    pixels[20] = 128;
+    apply_alpha(&mut pixels, 5, 3);
+    assert_eq!(pixels[7], 0xffffbf6e);
+    assert_eq!(pixels[6], 0xff000000);
+    assert_eq!(pixels[20], 0x80808080);
+    assert_eq!(pixels[19], 0);
+    assert_eq!(pixels.iter().filter(|&&p| p != 0).count(), 8);
+}

@@ -1,32 +1,7 @@
 use crate::*;
 impl App {
-    pub fn draw(&mut self, u: &mut eg::Ui) {
+    pub fn draw_notifications(&mut self, c: &eg::Context) {
         let live = self.last.is_some_and(|t| t.elapsed().as_secs() < 15);
-        let label = if live {
-            status(&self.state)
-        } else {
-            "GSI   /   WAITING".into()
-        };
-        let (name, _, _, item, _) = RULES[self.rule];
-        u.horizontal(|u| {
-            if u.label(R::new("YAVA").strong().size(23.).color(M))
-                .interact(eg::Sense::drag())
-                .drag_started()
-            {
-                u.ctx().send_viewport_cmd(Cmd::StartDrag)
-            }
-            u.label(R::new(format!("{:?}", self.mode_kind)).weak());
-            u.with_layout(eg::Layout::right_to_left(eg::Align::Center), |u| {
-                if self.mode == 0 && u.button("×").clicked() {
-                    u.ctx().send_viewport_cmd(Cmd::Close)
-                }
-                u.label(
-                    R::new(&label)
-                        .monospace()
-                        .color(if live { M } else { GOLD }),
-                );
-            });
-        });
         let mut alerts = if live {
             self.game.alerts(&self.settings)
         } else {
@@ -47,37 +22,130 @@ impl App {
         if self.stop.is_some() {
             alerts.insert(0, "Listening · release F7".into())
         }
-        if !alerts.is_empty() {
-            eg::Frame::new()
-                .fill(C::from_rgb(66, 48, 30))
-                .inner_margin(5)
-                .show(u, |u| {
-                    self.icons.item_line(u, &alerts.join("   •   "));
-                });
+        #[cfg(windows)]
+        {
+            let _ = c;
+            if let Err(e) = self.notifications.show(alerts) {
+                self.err = format!("Notifications failed · {e}");
+            }
         }
-        if self.mode == 1 {
+        #[cfg(not(windows))]
+        {
+            if alerts.is_empty() {
+                return;
+            }
+            let screen = c
+                .input(|i| i.viewport().monitor_size)
+                .unwrap_or(eg::vec2(1280., 720.));
+            let width = screen.x.min(620.);
+            let window = eg::ViewportBuilder::default()
+                .with_title("Yava notifications")
+                .with_decorations(false)
+                .with_transparent(true)
+                .with_active(false)
+                .with_taskbar(false)
+                .with_always_on_top()
+                .with_mouse_passthrough(true)
+                .with_position([(screen.x - width) / 2., screen.y * 0.10])
+                .with_inner_size([width, 320.]);
+            c.show_viewport_immediate(
+                eg::ViewportId::from_hash_of("notifications"),
+                window,
+                |ctx, _| paint_notifications(ctx, &alerts),
+            );
+        }
+    }
+
+    pub fn draw(&mut self, u: &mut eg::Ui) {
+        let live = self.last.is_some_and(|t| t.elapsed().as_secs() < 15);
+        let label = if live {
+            status(&self.state)
+        } else {
+            "GSI WAITING".into()
+        };
+        let (name, _, _, item, _) = RULES[self.rule];
+        let menu = self.mode == Overlay::Menu;
+        let moving = self.mode == Overlay::Moving;
+        u.horizontal(|u| {
+            let width = u.available_width() - if menu { 130. } else { 0. };
+            let (rect, drag) = u.allocate_exact_size(eg::vec2(width, 28.), eg::Sense::drag());
+            if menu || moving {
+                for x in [3., 8.] {
+                    for y in [-5., 0., 5.] {
+                        u.painter()
+                            .circle_filled(rect.left_center() + eg::vec2(x, y), 1.4, M);
+                    }
+                }
+                if drag.on_hover_cursor(eg::CursorIcon::Grab).drag_started() {
+                    u.ctx().send_viewport_cmd(Cmd::StartDrag);
+                }
+            }
+            let title = if moving {
+                "Drag   ·   F8 to lock".to_owned()
+            } else if menu {
+                "YAVA".to_owned()
+            } else {
+                format!("{:?}   ·   F8 menu", self.mode_kind)
+            };
+            u.painter().text(
+                rect.left_center() + eg::vec2(if menu || moving { 17. } else { 0. }, 0.),
+                eg::Align2::LEFT_CENTER,
+                title,
+                eg::FontId::proportional(16.),
+                M,
+            );
+            u.painter().text(
+                rect.right_center(),
+                eg::Align2::RIGHT_CENTER,
+                &label,
+                eg::FontId::monospace(14.),
+                if live { C::WHITE } else { GOLD },
+            );
+            if menu {
+                if u.button("Move HUD").clicked() {
+                    self.set_overlay(u.ctx(), Overlay::Moving);
+                }
+                if u.button("×").clicked() {
+                    u.ctx().send_viewport_cmd(Cmd::Close);
+                }
+            }
+        });
+        u.add_space(4.);
+        if !menu {
             if live && self.answer_time.is_some_and(|t| t.elapsed().as_secs() < 30) {
                 self.icons
                     .item_line(u, &self.a.chars().take(185).collect::<String>());
             } else if self.selected {
-                self.icons.show(u, item, false);
-                u.label(format!("{name}    /    {item}      •      F8 menu"));
+                u.horizontal(|u| {
+                    u.strong(name);
+                    u.label("→");
+                    self.icons.show(u, item, false);
+                    u.colored_label(M, item);
+                });
             } else if live {
                 u.label(self.game.farm(&self.settings));
                 if self.mode_kind != Mode::Spectator
                     && self.state["player"]["last_hits"].is_number()
                 {
                     let pace = storage::Stats::from(&self.state);
-                    u.colored_label(
-                        M,
-                        format!("LH {}  ·  GPM {}  ·  XPM {}", pace.lh, pace.gpm, pace.xpm),
-                    );
+                    u.columns(3, |cols| {
+                        for (col, (key, value)) in cols.iter_mut().zip([
+                            ("LH", pace.lh),
+                            ("GPM", pace.gpm),
+                            ("XPM", pace.xpm),
+                        ]) {
+                            col.horizontal(|u| {
+                                u.small(key);
+                                u.label(R::new(value.to_string()).strong().size(18.).color(M));
+                            });
+                        }
+                    });
                     if let Some(avg) = self.analysis.baseline.lines().nth(1) {
                         u.small(avg);
                     }
                 }
             } else {
-                u.label("F8   Open coach");
+                u.label("Waiting for Dota game data");
             }
             return;
         }
@@ -142,4 +210,53 @@ impl App {
             );
         });
     }
+}
+
+#[cfg(any(not(windows), test))]
+fn paint_notifications(ctx: &eg::Context, alerts: &[String]) {
+    eg::CentralPanel::default()
+        .frame(eg::Frame::NONE)
+        .show(ctx, |u| {
+            let painter = u.painter();
+            let mut y = u.max_rect().top() + 2.;
+            for (i, text) in alerts.iter().enumerate() {
+                let color = if i == 0 { GOLD } else { C::WHITE };
+                let line = painter.layout(
+                    text.clone(),
+                    eg::FontId::proportional(20.),
+                    color,
+                    u.available_width() - 8.,
+                );
+                let pos = eg::pos2(u.max_rect().center().x - line.size().x / 2., y);
+                // Outline the glyphs so bright terrain doesn't wash them out.
+                for offset in [
+                    eg::vec2(-1., 0.),
+                    eg::vec2(1., 0.),
+                    eg::vec2(0., -1.),
+                    eg::vec2(0., 1.),
+                ] {
+                    painter.galley_with_override_text_color(pos + offset, line.clone(), C::BLACK);
+                }
+                y += line.size().y + 6.;
+                painter.galley(pos, line, color);
+            }
+        });
+}
+
+#[test]
+fn notifications_only_paint_text() {
+    let ctx = eg::Context::default();
+    let output = ctx.run(Default::default(), |ctx| {
+        paint_notifications(ctx, &["Power rune in 5s".into(), "Stack now".into()]);
+    });
+    let mut text_count = 0;
+    for clipped in output.shapes {
+        match clipped.shape {
+            eg::Shape::Text(_) => text_count += 1,
+            eg::Shape::Noop => (),
+            eg::Shape::Rect(rect) if rect.fill == C::TRANSPARENT && rect.stroke.is_empty() => (),
+            _ => panic!("unexpected notification background"),
+        }
+    }
+    assert!(text_count >= 2);
 }

@@ -1,109 +1,90 @@
 use crate::{Msg, Sender};
-#[cfg(not(windows))]
-use x11rb::{connection::Connection, protocol::xproto::*};
-#[cfg(not(windows))]
-pub fn keys(tx: &Sender<Msg>) -> Result<(), Box<dyn std::error::Error>> {
-    let (c, i) = x11rb::connect(None)?;
-    let s = c.setup();
-    let m = c
-        .get_keyboard_mapping(s.min_keycode, s.max_keycode - s.min_keycode + 1)?
-        .reply()?;
-    let mut codes = vec![];
-    for (n, row) in m.keysyms.chunks(m.keysyms_per_keycode as usize).enumerate() {
-        if (0xffc5..=0xffc7).contains(&row[0]) {
-            let k = s.min_keycode + n as u8;
-            for mask in [0u16, 2, 16, 18] {
-                c.grab_key(
-                    false,
-                    s.roots[i].root,
-                    mask.into(),
-                    k,
-                    GrabMode::ASYNC,
-                    GrabMode::ASYNC,
-                )?
-                .check()?;
-            }
-            codes.push((k, row[0] - 0xffc5));
-        }
-    }
-    loop {
-        if let x11rb::protocol::Event::KeyPress(e) = c.wait_for_event()?
-            && let Some((_, key)) = codes.iter().find(|x| x.0 == e.detail)
-        {
-            tx.send(Msg::Key(*key))?;
-        }
-    }
-}
-#[cfg(windows)]
-pub fn keys(tx: &Sender<Msg>) -> Result<(), Box<dyn std::error::Error>> {
-    use windows_sys::Win32::UI::{
-        Input::KeyboardAndMouse::{MOD_NOREPEAT, RegisterHotKey, VK_F8},
-        WindowsAndMessaging::{GetMessageW, MSG, WM_HOTKEY},
+use std::error::Error;
+
+// Sample key state without registering shortcuts or taking keyboard focus.
+pub fn keys(tx: &Sender<Msg>) -> Result<(), Box<dyn Error>> {
+    #[cfg(windows)]
+    let sample = || -> Result<_, Box<dyn Error>> {
+        use windows_sys::Win32::UI::Input::KeyboardAndMouse::*;
+        let down = |key| unsafe { GetAsyncKeyState(key as i32) < 0 };
+        Ok((
+            [VK_F7, VK_F8, VK_F9, VK_F10].map(down),
+            [VK_SHIFT, VK_CONTROL, VK_MENU, VK_LWIN, VK_RWIN]
+                .into_iter()
+                .any(down),
+        ))
     };
-    let hwnd = std::ptr::null_mut();
-    // Thread-owned registrations are released when this worker exits.
-    for id in 0..3 {
-        if unsafe { RegisterHotKey(hwnd, id, MOD_NOREPEAT, VK_F8 as u32 + id as u32) } == 0 {
-            return Err(format!(
-                "F{} unavailable: {}",
-                8 + id,
-                std::io::Error::last_os_error()
-            )
-            .into());
+    #[cfg(not(windows))]
+    let sample = {
+        use x11rb::{connection::Connection, protocol::xproto::*};
+        let (c, _) = x11rb::connect(None)?;
+        let s = c.setup();
+        let m = c
+            .get_keyboard_mapping(s.min_keycode, s.max_keycode - s.min_keycode + 1)?
+            .reply()?;
+        let mut codes = [0usize; 4];
+        let mut modifiers = Vec::new();
+        for (i, row) in m.keysyms.chunks(m.keysyms_per_keycode as usize).enumerate() {
+            let code = usize::from(s.min_keycode) + i;
+            match row[0] {
+                key @ 0xffc4..=0xffc7 => codes[(key - 0xffc4) as usize] = code,
+                0xffe1..=0xffe4 | 0xffe7..=0xffec | 0xfe03 => modifiers.push(code),
+                _ => {}
+            }
         }
-    }
-    // MSG is plain Win32 data. GetMessageW writes it on this thread.
-    let mut msg: MSG = unsafe { std::mem::zeroed() };
+        move || -> Result<_, Box<dyn Error>> {
+            let state = c.query_keymap()?.reply()?.keys;
+            let down = |k: usize| k != 0 && state[k / 8] & (1 << (k % 8)) != 0;
+            Ok((codes.map(down), modifiers.iter().copied().any(down)))
+        }
+    };
+    let mut previous = [false; 4];
     loop {
-        match unsafe { GetMessageW(&mut msg, hwnd, 0, 0) } {
-            -1 => return Err(std::io::Error::last_os_error().into()),
-            0 => return Ok(()),
-            _ if msg.message == WM_HOTKEY => tx.send(Msg::Key(msg.wParam as u32))?,
-            _ => {}
-        }
+        let (held, modified) = sample()?;
+        changes(previous, held, modified, |msg| tx.send(msg))?;
+        previous = held;
+        std::thread::sleep(std::time::Duration::from_millis(12));
     }
 }
 
-// Observe only the configured push-to-talk key. No input is synthesized.
-pub fn ptt(tx: Sender<Msg>) {
-    #[cfg(not(windows))]
-    let held = {
-        let Ok((c, _)) = x11rb::connect(None) else {
-            return;
-        };
-        let s = c.setup();
-        let Some(m) = c
-            .get_keyboard_mapping(s.min_keycode, s.max_keycode - s.min_keycode + 1)
-            .ok()
-            .and_then(|r| r.reply().ok())
-        else {
-            return;
-        };
-        let Some(i) = m
-            .keysyms
-            .chunks(m.keysyms_per_keycode as usize)
-            .position(|k| k[0] == 0xffc4)
-        else {
-            return;
-        };
-        let k = i + s.min_keycode as usize;
-        move || {
-            c.query_keymap()
-                .ok()
-                .and_then(|r| r.reply().ok())
-                .is_some_and(|v| v.keys[k / 8] & (1 << (k % 8)) != 0)
-        }
-    };
-    #[cfg(windows)]
-    let held =
-        || unsafe { windows_sys::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState(0x76) < 0 };
-    let mut before = false;
-    loop {
-        let now = held();
-        if now != before && tx.send(Msg::Talk(now)).is_err() {
-            break;
-        }
-        before = now;
-        std::thread::sleep(std::time::Duration::from_millis(35));
+fn changes<E>(
+    previous: [bool; 4],
+    held: [bool; 4],
+    modified: bool,
+    mut send: impl FnMut(Msg) -> Result<(), E>,
+) -> Result<(), E> {
+    if held[0] != previous[0] {
+        send(Msg::Talk(held[0]))?;
     }
+    for i in 1..4 {
+        if held[i] && !previous[i] && !modified {
+            send(Msg::Key(i as u32 - 1))?;
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn shortcuts_fire_once_and_ignore_modified_presses() {
+    let mut previous = [false; 4];
+    let mut events = Vec::new();
+    for (held, modified) in [
+        ([false, true, false, false], true),
+        ([false, true, false, false], false),
+        ([false; 4], false),
+        ([true, true, false, false], false),
+        ([true, true, false, false], false),
+        ([false; 4], true),
+    ] {
+        changes(previous, held, modified, |msg| {
+            events.push(msg);
+            Ok::<_, ()>(())
+        })
+        .unwrap();
+        previous = held;
+    }
+    assert!(matches!(
+        events.as_slice(),
+        [Msg::Talk(true), Msg::Key(0), Msg::Talk(false)]
+    ));
 }
