@@ -149,7 +149,7 @@ fn chunk_len(tokens: &[i64]) -> usize {
 }
 
 #[cfg(windows)]
-fn play(samples: &[f32]) -> Result<()> {
+fn play(samples: &[f32], _cancel: &AtomicBool) -> Result<()> {
     use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_MEMORY, SND_NODEFAULT};
     let mut buffer = std::io::Cursor::new(Vec::new());
     let mut wav = hound::WavWriter::new(
@@ -180,7 +180,7 @@ fn play(samples: &[f32]) -> Result<()> {
 }
 
 #[cfg(not(windows))]
-fn play(samples: &[f32]) -> Result<()> {
+fn play(samples: &[f32], _cancel: &AtomicBool) -> Result<()> {
     use std::{io::Write, process::Stdio};
     let mut player = crate::background_command("ffplay")
         .args([
@@ -198,9 +198,18 @@ fn play(samples: &[f32]) -> Result<()> {
         .stdin(Stdio::piped())
         .spawn()?;
     let bytes: Vec<_> = samples.iter().flat_map(|x| x.to_le_bytes()).collect();
-    let written = player.stdin.take().unwrap().write_all(&bytes);
+    let mut stdin = player.stdin.take().unwrap();
+    let writer = std::thread::spawn(move || stdin.write_all(&bytes));
+    while player.try_wait()?.is_none() {
+        if _cancel.load(Ordering::Relaxed) {
+            let _ = player.kill();
+            let _ = player.wait();
+            return Ok(());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(25));
+    }
     let status = player.wait()?;
-    written?;
+    writer.join().map_err(|_| "ffplay writer failed")??;
     if !status.success() {
         return Err("ffplay failed".into());
     }
@@ -223,7 +232,7 @@ impl Worker {
         std::thread::spawn(move || {
             for (stop, samples) in clips {
                 if !stop.load(Ordering::Relaxed) {
-                    let _ = status.send(play(&samples).map_err(|e| e.to_string()));
+                    let _ = status.send(play(&samples, &stop).map_err(|e| e.to_string()));
                 }
             }
         });
@@ -253,6 +262,10 @@ impl Worker {
     }
     pub fn clear(&mut self) {
         self.cancel.store(true, Ordering::Relaxed);
+        #[cfg(windows)]
+        unsafe {
+            windows_sys::Win32::Media::Audio::PlaySoundW(std::ptr::null(), std::ptr::null_mut(), 0);
+        }
         self.cancel = Arc::new(AtomicBool::new(false));
     }
 
@@ -265,6 +278,10 @@ impl Worker {
 impl Drop for Worker {
     fn drop(&mut self) {
         self.cancel.store(true, Ordering::Relaxed);
+        #[cfg(windows)]
+        unsafe {
+            windows_sys::Win32::Media::Audio::PlaySoundW(std::ptr::null(), std::ptr::null_mut(), 0);
+        }
     }
 }
 

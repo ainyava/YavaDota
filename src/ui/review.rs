@@ -29,10 +29,33 @@ impl App {
     }
     pub fn paths(&self) -> Vec<builds::Route> {
         let (a, e) = self.teams();
-        builds::routes(&self.state, &self.plan, &self.settings.role, &a, &e)
+        let mut paths = builds::routes(&self.state, &self.plan, &self.settings.role, &a, &e);
+        if self.analysis.disabled_deaths > 0 {
+            paths.sort_by_key(|r| r.title != "Survive");
+            if let Some(r) = paths.first_mut() {
+                r.why += &format!(
+                    " · {} deaths near disables, consider delaying the standard upgrade",
+                    self.analysis.disabled_deaths
+                )
+            }
+        }
+        paths
     }
     pub fn paths_panel(&mut self, u: &mut eg::Ui) {
-        for r in self.paths() {
+        let paths = self.paths();
+        if let Some(r) = paths.first() {
+            u.collapsing(format!("Why {} first?", r.items[0]), |u| {
+                u.label(&r.why);
+                u.label(format!(
+                    "{} · {} gold remaining after owned parts · {} deaths observed in player stats",
+                    self.settings.role, r.gap, self.state["player"]["deaths"]
+                ));
+                for tip in builds::advice(&self.teams().0, &self.teams().1, &self.settings.role) {
+                    u.label(tip);
+                }
+            });
+        }
+        for r in paths {
             u.horizontal_wrapped(|u| {
                 u.colored_label(M, r.title);
                 for (i, n) in r.items.iter().enumerate() {
@@ -63,6 +86,27 @@ impl App {
         if self.mode_kind == Mode::Player
             && let Some(db) = &self.db
         {
+            u.colored_label(M, "MATCH REPORT & MASTERY");
+            for (name, (games, wins, total)) in &self.pools.history {
+                let rate = if *total > 0 {
+                    format!(
+                        "{:.0}% wins ({total} known)",
+                        100. * *wins as f64 / *total as f64
+                    )
+                } else {
+                    "outcomes unknown".into()
+                };
+                eg::CollapsingHeader::new(format!("{name} · {games} matches · {rate}"))
+                    .default_open(*name == self.plan.hero)
+                    .show(u, |u| {
+                        for role in ["Core", "Support"] {
+                            if let Ok(report) = mastery::summary(db, name, role, &self.analysis.key)
+                            {
+                                u.label(report);
+                            }
+                        }
+                    });
+            }
             u.collapsing("Hero records",|u|{
  if let Ok(mut query)=db.prepare("SELECT hero, count(*),sum(xp),max(gpm),max(lh) FROM (SELECT hero,game,max(score) xp,max(gpm) gpm,max(lh) lh FROM samples GROUP BY hero,game) GROUP BY hero ORDER BY sum(xp) DESC")
  && let Ok(rows)=query.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,i64>(1)?,r.get::<_,i64>(2)?,r.get::<_,i64>(3)?,r.get::<_,i64>(4)?))){
@@ -156,6 +200,18 @@ impl App {
                 });
             }
             u.colored_label(color, format!("{team} · observed net worth {total}"));
+            let mut counts = std::collections::BTreeMap::new();
+            for k in builds::utility(&self.state, team) {
+                *counts.entry(k).or_insert(0) += 1;
+            }
+            for (k, n) in counts {
+                if n > 1 {
+                    u.colored_label(
+                        GOLD,
+                        format!("Check overlapping team utility · {n} × {}", builds::name(k)),
+                    );
+                }
+            }
         }
     }
 }

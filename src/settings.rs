@@ -19,6 +19,15 @@ pub struct Settings {
     pub ptt: bool,
     pub cues: bool,
     pub model: String,
+    #[serde(skip)]
+    pub vault_notice: String,
+    pub setup_done: bool,
+    pub minimal: bool,
+    pub quiet: i64,
+    pub personality: String,
+    pub words: u16,
+    pub persian: bool,
+    #[serde(skip_serializing)]
     pub key: String,
     #[serde(rename = "whisper")]
     pub speech_model: String,
@@ -47,6 +56,13 @@ impl Default for Settings {
             cues: true,
             base: "http://127.0.0.1:8080/v1".into(),
             model: String::new(),
+            vault_notice: String::new(),
+            setup_done: false,
+            minimal: false,
+            quiet: 0,
+            personality: "Direct".into(),
+            words: 60,
+            persian: false,
             key: String::new(),
             speech_model: path().with_file_name("en-ru-uk.tzf").display().to_string(),
             voice: "af_heart".into(),
@@ -75,6 +91,16 @@ impl Settings {
             .ok()
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or_default();
+        if s.key.is_empty() {
+            s.key = crate::vault::credential(&s.base, None).unwrap_or_default()
+        } else {
+            let migrated = crate::vault::credential(&s.base, Some(&s.key)).is_ok();
+            if !migrated {
+                s.vault_notice="Vault unavailable · legacy plaintext key still on disk. Set up the vault before saving. Saving removes the plaintext key.".into()
+            } else if let Err(e) = s.save(&path()) {
+                s.vault_notice = format!("Could not remove legacy key from settings: {e}")
+            }
+        }
         if !crate::voice::VOICES.contains(&s.voice.as_str()) {
             s.voice = "af_heart".into();
         }
@@ -86,14 +112,26 @@ impl Settings {
                 *v = value
             }
         }
+        if !std::path::Path::new(&s.speech_model).is_file()
+            && (s.speech_model.is_empty() || s.speech_model.ends_with("en-ru-uk.tzf"))
+            && let Ok(exe) = env::current_exe()
+            && exe.with_file_name("en-ru-uk.tzf").is_file()
+        {
+            s.speech_model = exe.with_file_name("en-ru-uk.tzf").display().to_string()
+        }
         if s.speech_model.trim().is_empty() {
             s.speech_model = Self::default().speech_model;
         }
         if let Ok(model) = env::var("YAVA_ASR").or_else(|_| env::var("YAVA_WHISPER")) {
             s.speech_model = model;
         }
-        if let Ok(base) = env::var("YAVA_BASE") {
-            s.apply_endpoint(base, env::var("YAVA_KEY").ok());
+        if let Ok(base) = env::var("YAVA_BASE")
+            && base != s.base
+        {
+            s.apply_endpoint(base.clone(), crate::vault::credential(&base, None).ok());
+        }
+        if let Ok(key) = env::var("YAVA_KEY") {
+            s.key = key;
         }
         s
     }
@@ -128,6 +166,22 @@ impl Settings {
         file.set_len(0)?;
         file.write_all(&data)
     }
+    pub fn persist(&self) -> String {
+        let p = path();
+        match self.save(&p) {
+            Ok(()) => {
+                if self.key.is_empty() || env::var("YAVA_KEY").ok().as_ref() == Some(&self.key) {
+                    format!("Saved {}", p.display())
+                } else {
+                    match crate::vault::credential(&self.base, Some(&self.key)) {
+                        Ok(_) => "Saved settings and OS credential".into(),
+                        Err(e) => format!("Settings saved · key session only · {e}"),
+                    }
+                }
+            }
+            Err(e) => e.to_string(),
+        }
+    }
     pub fn ui(&mut self, u: &mut eg::Ui, msg: &mut String, audio: &mut crate::voice::Runtime) {
         u.colored_label(super::M, "BACKGROUND OPACITY");
         u.add(
@@ -141,9 +195,23 @@ impl Settings {
                 .text("HUD"),
         );
         u.separator();
+        u.checkbox(&mut self.minimal, "Minimal HUD");
+        u.add(
+            eg::Slider::new(&mut self.quiet, 0..=180)
+                .text("Mute routine alerts for first N seconds"),
+        );
+        u.horizontal(|u| {
+            u.label("Coach tone");
+            u.text_edit_singleline(&mut self.personality);
+        });
+        u.add(eg::Slider::new(&mut self.words, 15..=120).text("Reply word target"));
+        u.checkbox(&mut self.persian, "Persian replies · eSpeak NG voice");
         self.hotkeys.ui(u);
         u.separator();
         u.colored_label(super::M, "OPENAI COMPATIBLE");
+        if !self.vault_notice.is_empty() {
+            u.colored_label(super::GOLD, &self.vault_notice);
+        }
         eg::Grid::new("config").max_col_width(295.).show(u, |u| {
             u.label("Provider");
             let presets = [
@@ -178,7 +246,7 @@ impl Settings {
             u.label("Model ID");
             u.text_edit_singleline(&mut self.model);
             u.end_row();
-            u.label("Key · saved as plaintext");
+            u.label("Key · OS vault");
             u.add(eg::TextEdit::singleline(&mut self.key).password(true));
             u.end_row();
         });
@@ -261,14 +329,23 @@ impl Settings {
             u.label(&audio.status);
         }
         if self.speak && u.button("Test voice").clicked() {
-            audio.speak(&self.voice, "Your coach is ready.");
+            audio.say(
+                self,
+                if self.persian {
+                    "مربی شما آماده است."
+                } else {
+                    "Your coach is ready."
+                },
+            );
         }
         u.checkbox(
             &mut self.ptt,
             format!("Enable {} hold-to-talk (20s max)", self.hotkeys.0[0]),
         );
         if self.ptt {
-            u.label("Mic stays open. Release to send the transcript with match context.");
+            u.label(
+                "Mic stays open. Local commands run on release. Other transcripts go to the coach.",
+            );
         }
         u.checkbox(&mut self.cues, "Show event notifications");
         u.checkbox(&mut self.speak, "Speak replies locally");
@@ -282,29 +359,32 @@ impl Settings {
         });
         u.add(eg::Slider::new(&mut self.lead, 3..=25).text("Rune lead (s)"));
         u.add(eg::Slider::new(&mut self.pull, 50..=56).text("Camp pull second"));
-        if u.button("Save settings").clicked() {
-            let p = path();
-            *msg = match self.save(&p) {
-                Ok(()) => format!("Saved {}", p.display()),
-                Err(e) => e.to_string(),
+        if u.button("Forget key for this endpoint").clicked() {
+            self.key.clear();
+            *msg = match crate::vault::credential(&self.base, Some("")) {
+                Ok(_) => "Removed from vault".into(),
+                Err(e) => format!("Vault: {e}"),
             };
+        }
+        if u.button("Save settings").clicked() {
+            *msg = self.persist();
         }
         u.label(msg.as_str());
     }
 }
 
 #[test]
-fn key_persists_but_auto_coach_is_session_only() {
+fn secrets_and_auto_coach_stay_out_of_json() {
     let settings = Settings {
         key: "secret-token".into(),
         auto: true,
         ..Default::default()
     };
     let disk = serde_json::to_string(&settings).unwrap();
-    assert!(disk.contains("secret-token"));
+    assert!(!disk.contains("secret-token"));
     let mut loaded = serde_json::from_str::<Settings>(&disk).unwrap();
     assert!(!loaded.auto);
-    loaded.apply_endpoint(settings.base, None);
+    loaded.apply_endpoint(settings.base, Some("secret-token".into()));
     assert_eq!(loaded.key, "secret-token");
     loaded.apply_endpoint("https://example.org/v1".into(), None);
     assert!(loaded.key.is_empty());

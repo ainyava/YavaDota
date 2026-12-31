@@ -29,6 +29,9 @@ pub struct Analysis {
     pub goal: String,
     pub practice_start: Option<(i64, i64)>,
     pub key: String,
+    pub finished: bool,
+    pub refresh_history: bool,
+    pub disabled_deaths: usize,
 }
 fn ready(v: &V) -> String {
     v["items"]
@@ -63,11 +66,26 @@ impl Analysis {
         s: &Settings,
         db: Option<&rusqlite::Connection>,
     ) {
+        if !self.key.is_empty()
+            && !self.finished
+            && let Some(db) = db
+            && crate::mastery::outcome(db, &self.key, v).unwrap_or_default()
+        {
+            self.finished = true;
+            self.refresh_history = true;
+            self.minute = None;
+        }
         let Some(t) = game.clock else { return };
         let h = &v["hero"];
         let stats = Stats::from(v);
         let hero = builds::hero(h["name"].as_str().unwrap_or(""));
         let old = self.history.back().map(|(_, p)| p);
+        let recent_disable = self
+            .history
+            .iter()
+            .rev()
+            .take_while(|(at, _)| t - at < 6)
+            .any(|(_, x)| !disabled(x).is_empty());
         self.fight = !disabled(v).is_empty()
             || self
                 .history
@@ -98,6 +116,9 @@ impl Analysis {
             }
 
             if p["hero"]["alive"] == true && h["alive"] == false {
+                if recent_disable {
+                    self.disabled_deaths += 1;
+                }
                 self.review = vec![format!("Death at {} · sampled last 30s", time(t))];
                 for (at, x) in self.history.iter().filter(|(at, _)| t - at <= 30) {
                     let effects = disabled(x);
@@ -226,7 +247,42 @@ impl Analysis {
                 self.goal = format!("Last-hit drill complete · {} last hits", stats.lh - n);
                 self.practice_start = None
             }
+            if let Some(db) = db {
+                let result = (|| -> rusqlite::Result<()> {
+                    if !self.finished && crate::mastery::outcome(db, &self.key, v)? {
+                        self.finished = true;
+                        self.minute = None;
+                    }
+                    for (_, item) in self.purchases.iter().take_while(|(at, _)| *at == t) {
+                        if builds::key(item)
+                            .is_some_and(|k| builds::CATALOG[k][1].as_i64().unwrap_or(0) >= 1500)
+                        {
+                            db.execute(
+                                "INSERT OR IGNORE INTO timings VALUES(?,?,?,?)",
+                                rusqlite::params![self.key, hero, item, t],
+                            )?;
+                        }
+                    }
+                    if old.is_some_and(|p| p["hero"]["alive"] == true) && h["alive"] == false {
+                        let active = self
+                            .review
+                            .get(1)
+                            .filter(|x| x.starts_with("Ready"))
+                            .cloned()
+                            .unwrap_or_default();
+                        db.execute(
+                            "INSERT OR IGNORE INTO falls VALUES(?,?,?,?,?)",
+                            rusqlite::params![self.key, hero, t, active, recent_disable],
+                        )?;
+                    }
+                    Ok(())
+                })();
+                if let Err(e) = result {
+                    self.baseline = e.to_string()
+                }
+            }
             if self.minute != Some(t / 60) {
+                self.refresh_history = true;
                 self.minute = Some(t / 60);
                 if let Some(db) = db {
                     self.baseline =

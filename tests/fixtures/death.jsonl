@@ -1,0 +1,2 @@
+{"map":{"clock_time":660,"matchid":12},"player":{"gold":600,"gpm":350,"last_hits":50},"hero":{"name":"npc_dota_hero_axe","health":350,"alive":true,"stunned":true},"items":{"slot0":{"name":"item_blink","can_cast":true,"cooldown":0}}}
+{"map":{"clock_time":660,"matchid":12},"player":{"gold":600,"gpm":350,"last_hits":50},"hero":{"name":"npc_dota_hero_axe","health":0,"alive":false},"items":{"slot0":{"name":"item_blink","can_cast":false}}}

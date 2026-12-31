@@ -2,14 +2,18 @@
 
 mod ai;
 mod app;
+mod conversation;
 mod engine;
 mod gsi;
+mod mastery;
 mod notifications;
 mod platform;
 mod providers;
 mod settings;
+mod setup;
 mod storage;
 mod ui;
+mod vault;
 mod voice;
 use draft::RULES;
 use engine::{builds, draft, live};
@@ -30,6 +34,9 @@ const M: C = C::from_rgb(89, 230, 190);
 const GOLD: C = C::from_rgb(255, 191, 110);
 use engine::analysis::{Analysis, Mode};
 struct App {
+    dirs: Vec<std::path::PathBuf>,
+    voice_duration: Option<Duration>,
+    chat: conversation::Conversation,
     #[cfg(windows)]
     notifications: platform::alerts::Alerts,
     replay: bool,
@@ -121,12 +128,20 @@ impl App {
             }
         });
         let shot = std::env::var("YAVA_SCREENSHOT").ok();
+        let db = storage::open().ok();
+        let mut pools = draft::Pools::load();
+        if let Some(db) = &db {
+            let _ = mastery::history(db, &mut pools);
+        }
         Self {
             #[cfg(windows)]
             notifications: Default::default(),
+            dirs: setup::libraries(),
+            voice_duration: None,
+            chat: Default::default(),
             icons: Default::default(),
             analysis: Default::default(),
-            db: storage::open().ok(),
+            db,
             replay: replay.is_some(),
             recorder,
             draft_key: String::new(),
@@ -144,7 +159,9 @@ impl App {
             last: None,
             err: String::new(),
             mode: Overlay::Menu,
-            tab: if shot.as_deref() == Some("review") {
+            tab: if shot.is_none() && !settings.setup_done && replay.is_none() {
+                5
+            } else if shot.as_deref() == Some("review") {
                 6
             } else if shot.as_deref() == Some("live") {
                 4
@@ -161,7 +178,7 @@ impl App {
             heroes: vec![],
             patch: "".into(),
             filter: String::new(),
-            pools: draft::Pools::load(),
+            pools,
             q: String::new(),
             a: String::new(),
             busy: false,
@@ -189,6 +206,8 @@ impl App {
         self.draft_key.clear();
         self.last_draft.clear();
         self.audio.silence();
+        self.chat = Default::default();
+        self.busy = false;
         self.epoch += 1;
         self.next_tip = 0;
         self.analysis = Default::default();
@@ -289,6 +308,7 @@ fn main() -> eframe::Result {
             ..Default::default()
         },
         Box::new(|cc| {
+            ui::persian::install(&cc.egui_ctx);
             cc.egui_ctx
                 .all_styles_mut(|s| s.text_styles.values_mut().for_each(|f| f.size += 2.));
             Ok(Box::new(App::new()))

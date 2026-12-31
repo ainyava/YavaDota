@@ -2,7 +2,12 @@ use crate::*;
 impl App {
     pub fn draw_notifications(&mut self, c: &eg::Context) {
         let live = self.last.is_some_and(|t| t.elapsed().as_secs() < 15);
-        let mut alerts = if live {
+        let quiet = self.analysis.fight
+            || self
+                .game
+                .clock
+                .is_some_and(|t| self.settings.quiet > 0 && t < self.settings.quiet);
+        let mut alerts = if live && !quiet {
             self.game.alerts(&self.settings)
         } else {
             vec![]
@@ -12,7 +17,7 @@ impl App {
             && let Some(text) = self
                 .analysis
                 .notes
-                .current(self.game.clock.unwrap_or(0), self.analysis.fight)
+                .current(self.game.clock.unwrap_or(0), quiet)
         {
             alerts.insert(0, text.to_owned())
         }
@@ -115,6 +120,87 @@ impl App {
         });
         u.add_space(4.);
         if !menu {
+            if live && self.mode_kind != Mode::Spectator {
+                let t = self.game.clock.unwrap_or_default();
+                let dead = self.state["hero"]["alive"] == false;
+                if self.analysis.fight && !dead {
+                    u.colored_label(GOLD, "Fight · critical cues only");
+                    return;
+                }
+                if t < 0 || self.state["map"]["game_state"] == "DOTA_GAMERULES_STATE_HERO_SELECTION"
+                {
+                    let a = panels::lineup(&self.plan.allies, &self.game.allies);
+                    let e = panels::lineup(&self.plan.enemies, &self.game.enemies);
+                    let mut picks = draft::rank(&self.pools, &a, &e, &self.game.bans);
+                    draft::enrich(&mut picks, &self.pools, &a, &e);
+                    u.label(
+                        picks
+                            .iter()
+                            .take(3)
+                            .map(|p| p.name)
+                            .collect::<Vec<_>>()
+                            .join(" · "),
+                    );
+                    u.small(draft::gaps(&a).join(" · "));
+                    return;
+                }
+                if dead {
+                    for x in self.analysis.review.iter().take(2) {
+                        u.small(x);
+                    }
+                }
+                if let Some(r) = self.paths().first() {
+                    u.colored_label(
+                        M,
+                        format!(
+                            "{} · {}g · {}",
+                            r.items[0],
+                            r.gap,
+                            r.eta.map(live::time).unwrap_or_default()
+                        ),
+                    );
+                }
+                if t >= 1800
+                    && let Some(cost) = self.state["hero"]["buyback_cost"]
+                        .as_i64()
+                        .or_else(|| self.state["player"]["buyback_cost"].as_i64())
+                {
+                    u.label(format!("Buyback {cost}g"));
+                }
+                if t >= 1800
+                    && let Some(abilities) = self.state["abilities"].as_object()
+                {
+                    let cds = abilities
+                        .values()
+                        .filter_map(|x| {
+                            let cd = x["cooldown"].as_f64()?;
+                            if cd < 30. {
+                                return None;
+                            }
+                            Some(format!(
+                                "{} {:.0}s",
+                                x["name"].as_str()?.replace('_', " "),
+                                cd
+                            ))
+                        })
+                        .take(2)
+                        .collect::<Vec<_>>();
+                    if !cds.is_empty() {
+                        u.small(cds.join(" · "));
+                    }
+                }
+                if self.settings.minimal || dead {
+                    u.label(format!(
+                        "LH {} · River in {}s",
+                        self.state["player"]["last_hits"],
+                        120 - t % 120
+                    ));
+                    return;
+                }
+                if t < 600 {
+                    u.small(&self.analysis.goal);
+                }
+            }
             if live && self.answer_time.is_some_and(|t| t.elapsed().as_secs() < 30) {
                 self.icons
                     .item_line(u, &self.a.chars().take(185).collect::<String>());
@@ -179,6 +265,9 @@ impl App {
                 u.set_min_width(452.);
                 match self.tab {
                     5 => {
+                        eg::CollapsingHeader::new("Setup & diagnostics")
+                            .default_open(!self.settings.setup_done)
+                            .show(u, |u| self.diagnostics(u));
                         let before = self.mode_kind;
                         u.horizontal(|u| {
                             for (k, label) in [
@@ -196,7 +285,17 @@ impl App {
                             self.last = None;
                         }
                         let bindings = self.settings.hotkeys;
+                        let endpoint = self.settings.base.clone();
                         self.settings.ui(u, &mut self.saved, &mut self.audio);
+                        if endpoint != self.settings.base {
+                            self.chat.turns.clear();
+                            self.chat.last.clear();
+                            self.epoch += 1;
+                            self.busy = false;
+                            self.chat.recording = false;
+                            self.stop = None;
+                            self.audio.silence();
+                        }
                         if bindings != self.settings.hotkeys {
                             if self.key_updates.send(self.settings.hotkeys).is_err() {
                                 self.err = "Hotkey listener unavailable".into();

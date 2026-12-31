@@ -35,3 +35,24 @@ pub fn play(file: File, tx: crate::Sender<crate::Msg>) -> Result<(), String> {
     }
     Ok(())
 }
+
+#[test]
+fn replay_drives_adaptive_recommendations() {
+    use crate::*;
+    let (tx, rx) = channel();
+    play(File::open("tests/fixtures/death.jsonl").unwrap(), tx).unwrap();
+    let mut game = live::Live::default();
+    let mut analysis = Analysis::default();
+    let mut state = V::Null;
+    while let Ok(Msg::State(v)) = rx.recv() {
+        game.update(&v);
+        analysis.observe(&v, &mut game, &Settings::default(), None);
+        state = v;
+    }
+    assert_eq!(analysis.disabled_deaths, 1);
+    assert!(analysis.review.join(" ").contains("Blink Dagger"));
+    let paths = builds::routes(&state, &Default::default(), "Core", "", "Zeus");
+    assert_eq!(paths[0].title, "Survive");
+    assert_eq!(paths[1].title, "Budget");
+    assert!(paths[1].gap < paths[0].gap);
+}

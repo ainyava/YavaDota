@@ -1,0 +1,189 @@
+{
+  "patch": "7.42",
+  "traits": {
+    "initiation": "Axe|Tidehunter|Magnus|Mars|Enigma|Earthshaker|Clockwerk|Centaur Warrunner|Slardar|Spirit Breaker|Sand King|Batrider",
+    "frontline": "Axe|Mars|Underlord|Timbersaw|Centaur Warrunner|Dragon Knight|Pudge|Tidehunter|Bristleback|Primal Beast|Wraith King|Spectre",
+    "lockdown": "Lion|Shadow Shaman|Bane|Axe|Doom|Beastmaster|Legion Commander|Dragon Knight|Sven|Slardar|Earthshaker|Faceless Void|Puck|Disruptor",
+    "saves": "Dazzle|Io|Oracle|Shadow Demon|Winter Wyvern|Abaddon|Vengeful Spirit|Omniknight|Pugna",
+    "wave clear": "Jakiro|Lina|Leshrac|Luna|Kunkka|Sven|Zeus|Underlord|Axe|Sand King|Tidehunter|Puck|Medusa|Earthshaker|Keeper of the Light",
+    "tower damage": "Luna|Shadow Shaman|Dragon Knight|Leshrac|Beastmaster|Chen|Lycan|Nature's Prophet|Terrorblade|Drow Ranger|Sniper|Death Prophet",
+    "physical": "Drow Ranger|Sniper|Phantom Assassin|Sven|Ursa|Slardar|Juggernaut|Troll Warlord|Terrorblade|Wraith King|Clinkz|Lifestealer",
+    "magical": "Zeus|Lina|Lion|Pugna|Leshrac|Skywrath Mage|Crystal Maiden|Lich|Jakiro|Storm Spirit|Sand King|Phoenix|Venomancer",
+    "late": "Medusa|Anti-Mage|Spectre|Phantom Lancer|Naga Siren|Alchemist|Terrorblade|Faceless Void|Morphling|Arc Warden",
+    "early": "Undying|Jakiro|Viper|Huskar|Ursa|Lich|Bane|Venomancer|Dazzle|Enchantress|Clockwerk|Queen of Pain"
+  },
+  "rules": [
+    [
+      "Illusions",
+      "Phantom Lancer, Naga Siren, Terrorblade",
+      "Earthshaker / Axe",
+      "Mjollnir",
+      "Cast Static Charge on the frontliner before the swarm commits. Avoid single-target bursts until the real hero is identified."
+    ],
+    [
+      "Healing",
+      "Huskar, Alchemist, Morphling",
+      "Ancient Apparition / Axe",
+      "Spirit Vessel",
+      "Apply on the focus target after a dispel. A ranged core can consider Eye of Skadi instead."
+    ],
+    [
+      "Evasion",
+      "Phantom Assassin, Windranger",
+      "Lina / Lion",
+      "Monkey King Bar",
+      "Buy on a right-click core when misses cost kills. Early magic damage can delay this purchase."
+    ],
+    [
+      "Invisibility",
+      "Riki, Bounty Hunter, Clinkz",
+      "Slardar / Zeus",
+      "Dust of Appearance",
+      "Carry detection before leaving lane. Place sentries around objectives and fight inside their coverage."
+    ],
+    [
+      "Magic burst",
+      "Lina, Zeus, Leshrac",
+      "Anti-Mage / Pugna",
+      "Pipe of Insight",
+      "Coordinate one team barrier before the first volley. Consider BKB on a core that needs uninterrupted attacks."
+    ],
+    [
+      "Mobile cores",
+      "Storm Spirit, Puck, Ember Spirit",
+      "Disruptor / Silencer",
+      "Orchid Malevolence",
+      "Aim for a timing before defensive dispels. Chain silence with allied control instead of stacking both."
+    ],
+    [
+      "Physical dive",
+      "Ursa, Sven, Lifestealer",
+      "Winter Wyvern / Vengeful Spirit",
+      "Force Staff",
+      "Keep distance from the first jump and push an ally to safety. Ghost Scepter can protect a support."
+    ],
+    [
+      "Passives",
+      "Bristleback, Spectre, Timbersaw",
+      "Viper / Hoodwink",
+      "Silver Edge",
+      "Check whether the relevant passive can be broken. Coordinate damage during the break window."
+    ]
+  ],
+  "matchups": [
+    [
+      "Sniper|Drow Ranger|Arc Warden|Tinker|Zeus|Skywrath Mage|Shadow Fiend|Lina|Nature's Prophet|Clinkz",
+      "Spectre|Storm Spirit|Spirit Breaker|Clockwerk|Primal Beast|Night Stalker|Phantom Assassin|Centaur Warrunner|Tusk|Queen of Pain|Riki|Puck|Faceless Void",
+      "Gap close"
+    ],
+    [
+      "Medusa|Wraith King|Storm Spirit|Morphling",
+      "Anti-Mage|Phantom Lancer|Nyx Assassin",
+      "Mana burn"
+    ],
+    [
+      "Phantom Lancer|Naga Siren|Chaos Knight|Meepo|Broodmother|Terrorblade|Chen|Lycan|Beastmaster|Visage|Enigma",
+      "Sven|Sand King|Leshrac|Ember Spirit|Jakiro|Winter Wyvern|Medusa|Underlord|Axe|Earthshaker|Kunkka|Luna|Crystal Maiden|Tidehunter|Gyrocopter",
+      "Group damage"
+    ],
+    [
+      "Anti-Mage|Queen of Pain|Weaver|Morphling|Slark|Faceless Void|Ember Spirit|Storm Spirit|Puck|Void Spirit|Juggernaut|Pangolier|Riki|Timbersaw",
+      "Lion|Shadow Shaman|Legion Commander|Doom|Bane|Faceless Void|Axe|Beastmaster|Puck|Night Stalker",
+      "Lockdown"
+    ],
+    [
+      "Axe|Centaur Warrunner|Pudge|Underlord|Bristleback|Timbersaw|Dragon Knight|Primal Beast|Huskar|Spectre|Medusa|Lifestealer|Wraith King",
+      "Ursa|Slark|Necrophos|Timbersaw|Undying|Lifestealer|Outworld Devourer",
+      "Anti-tank"
+    ],
+    [
+      "Faceless Void|Legion Commander|Axe|Batrider|Troll Warlord|Phantom Assassin|Sven|Ursa|Slardar",
+      "Oracle|Dazzle|Shadow Demon|Winter Wyvern|Vengeful Spirit|Abaddon|Pugna",
+      "Ally save"
+    ],
+    [
+      "Enigma|Witch Doctor|Crystal Maiden|Bane|Pudge|Warlock|Sand King",
+      "Silencer|Clockwerk|Spirit Breaker|Rubick|Vengeful Spirit|Doom|Spectre",
+      "Spell disruption"
+    ],
+    [
+      "Dazzle|Oracle|Necrophos|Io|Chen|Enchantress|Abaddon|Alchemist|Huskar|Morphling|Timbersaw|Omniknight|Largo|Undying",
+      "Ancient Apparition",
+      "Healing denial"
+    ],
+    [
+      "Sven|Troll Warlord|Ursa|Lifestealer|Monkey King|Slark|Razor|Juggernaut",
+      "Razor|Viper|Venomancer|Shadow Demon|Pugna|Lich|Drow Ranger",
+      "Kiting"
+    ]
+  ],
+  "combos": [
+    [
+      "Faceless Void|Mars|Enigma|Magnus|Dark Seer|Axe|Tidehunter",
+      "Snapfire|Invoker|Phoenix|Jakiro|Witch Doctor|Crystal Maiden|Lich|Gyrocopter|Zeus|Earthshaker",
+      "Area combo"
+    ],
+    [
+      "Tiny|Sven|Ursa|Slardar|Phantom Assassin|Troll Warlord|Juggernaut|Lifestealer|Monkey King",
+      "Magnus|Io|Ogre Magi|Vengeful Spirit|Marci",
+      "Attack buffs"
+    ],
+    [
+      "Mirana|Lina|Leshrac|Kunkka|Hoodwink",
+      "Bane|Shadow Demon|Naga Siren|Shadow Shaman|Lion|Centaur Warrunner",
+      "Stun setup"
+    ],
+    [
+      "Dazzle|Oracle|Io|Abaddon|Winter Wyvern",
+      "Huskar|Slark|Ursa|Troll Warlord|Bristleback|Leshrac",
+      "Sustain"
+    ],
+    [
+      "Lifestealer",
+      "Storm Spirit|Spirit Breaker|Puck|Slardar|Spectre",
+      "Infest delivery"
+    ]
+  ],
+  "items": [
+    [
+      "mjollnir",
+      "crimson_guard",
+      false
+    ],
+    [
+      "skadi",
+      "spirit_vessel",
+      false
+    ],
+    [
+      "monkey_king_bar",
+      "force_staff",
+      false
+    ],
+    [
+      "dust",
+      "dust",
+      true
+    ],
+    [
+      "black_king_bar",
+      "pipe",
+      true
+    ],
+    [
+      "orchid",
+      "cyclone",
+      false
+    ],
+    [
+      "force_staff",
+      "force_staff",
+      true
+    ],
+    [
+      "silver_edge",
+      "force_staff",
+      false
+    ]
+  ]
+}

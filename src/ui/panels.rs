@@ -10,7 +10,7 @@ pub struct Plan {
     pub note: String,
     pub follow: bool,
 }
-fn lineup(manual: &str, observed: &std::collections::BTreeSet<String>) -> Vec<String> {
+pub fn lineup(manual: &str, observed: &std::collections::BTreeSet<String>) -> Vec<String> {
     let mut names: Vec<_> = observed.iter().cloned().collect();
     for pick in manual.split(',').map(str::trim).filter(|s| !s.is_empty()) {
         if !names.iter().any(|n| n.eq_ignore_ascii_case(pick)) {
@@ -175,7 +175,7 @@ impl App {
             "previous_drafts_newest_first": self.db.as_ref()
                 .and_then(|db| storage::previous_drafts(db, &self.game.match_id).ok())
                 .unwrap_or_default(),
-            "inventory_changes":self.analysis.purchases,
+            "recent_turns":self.chat.turns,"inventory_changes":self.analysis.purchases,
             "challenge":self.analysis.goal,
 
             "live":current,"mode":format!("{:?}",self.mode_kind),
@@ -305,6 +305,10 @@ impl App {
     }
     pub fn coach_panel(&mut self, u: &mut eg::Ui, live: bool) {
         u.colored_label(M, "MATCH QUESTION");
+        if u.button("Clear conversation").clicked() {
+            self.chat.turns.clear();
+            self.chat.last.clear();
+        }
         u.checkbox(
             &mut self.settings.auto,
             "Auto-coach · send match context on events + 2 min",
@@ -338,6 +342,9 @@ impl App {
             u.horizontal(|u| {
                 if u.button("Record 5s").clicked() {
                     self.busy = true;
+                    self.audio.silence();
+                    self.chat.recording = true;
+                    self.chat.started = Some(Instant::now());
                     self.a = "Listening…".into();
                     let cfg = self.settings.clone();
                     let epoch = self.epoch;
@@ -348,11 +355,10 @@ impl App {
                 {
                     self.next_tip = self.game.clock.unwrap_or_default() + 120;
                     let context = self.context(live);
-                    let (q, s) = (self.q.clone(), self.settings.clone());
+                    let q = self.q.clone();
                     self.busy = true;
                     self.a = "Thinking…".into();
-                    let epoch = self.epoch;
-                    ai::start(self.tx.clone(), epoch, context, q, s)
+                    self.ask(context, q)
                 }
                 u.checkbox(&mut self.settings.speak, "Speak answer");
             });
@@ -420,9 +426,6 @@ impl App {
                         });
                     });
             });
-        if changed {
-            pools.save();
-        }
         if !pools.error.is_empty() {
             u.colored_label(GOLD, &pools.error);
         }
@@ -433,11 +436,81 @@ impl App {
             unavailable.insert(me.into());
         }
         let enemies = lineup(&self.plan.enemies, &self.game.enemies);
-        let picks = draft::rank(pools, &allies, &enemies, &unavailable);
+        let mut picks = draft::rank(pools, &allies, &enemies, &unavailable);
         u.separator();
         if allies.is_empty() && enemies.is_empty() {
             u.label("Waiting for live picks. Add hero names above to try a draft.");
-            return;
+        }
+        draft::enrich(&mut picks, pools, &allies, &enemies);
+        u.label(format!(
+            "No tagged coverage · {}",
+            draft::gaps(&allies).join(", ")
+        ));
+        if !self.heroes.is_empty() && self.patch != draft::DATA.patch {
+            u.colored_label(
+                GOLD,
+                "Patch differs from bundled rules · verify matchups and prices",
+            );
+        }
+        u.weak(format!(
+            "Partial tags · rules {} · {} · coverage counts known enemy interactions",
+            draft::DATA.patch,
+            if self.patch.is_empty() {
+                "check Meta for current patch"
+            } else {
+                &self.patch
+            }
+        ));
+        if u.add_enabled(
+            !enemies.is_empty() && pools.note != "Loading…",
+            eg::Button::new("Fetch OpenDota matchups"),
+        )
+        .clicked()
+        {
+            pools.note = "Loading…".into();
+            spawn(self.tx.clone(), move || {
+                Msg::Matchups(draft::matchups(enemies))
+            });
+        }
+        u.small(&pools.note);
+        u.collapsing("Compare picks & set familiarity", |u| {
+            for (i, n) in pools.compare.iter_mut().enumerate() {
+                u.horizontal(|u| {
+                    eg::ComboBox::from_id_salt(("compare", i))
+                        .selected_text(if n.is_empty() {
+                            "Choose hero"
+                        } else {
+                            n.as_str()
+                        })
+                        .show_ui(u, |u| {
+                            for p in &picks {
+                                u.selectable_value(n, p.name.into(), p.name);
+                            }
+                        });
+                    if !n.is_empty() {
+                        let tag = pools.comfort.entry(n.clone()).or_default();
+                        eg::ComboBox::from_id_salt(("comfort", i))
+                            .selected_text(tag.as_str())
+                            .show_ui(u, |u| {
+                                for s in ["Comfort", "Learning", "Experimental", ""] {
+                                    changed |= u
+                                        .selectable_value(
+                                            tag,
+                                            s.into(),
+                                            if s.is_empty() { "Unset" } else { s },
+                                        )
+                                        .changed();
+                                }
+                            });
+                    }
+                });
+                if let Some(p) = picks.iter().find(|p| p.name == n) {
+                    u.label(format!("{:+} · {}", p.score, p.reasons.join(" · ")));
+                }
+            }
+        });
+        if changed {
+            pools.save()
         }
         for personal in [true, false] {
             let available: Vec<_> = picks

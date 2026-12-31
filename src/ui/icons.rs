@@ -93,6 +93,9 @@ impl Icons {
             .on_hover_text(name);
     }
     pub fn item_line(&mut self, u: &mut eg::Ui, text: &str) {
+        if crate::ui::persian::show(u, text) {
+            return;
+        }
         u.horizontal_wrapped(|u| {
             let mut rest = text;
             while !rest.is_empty() {

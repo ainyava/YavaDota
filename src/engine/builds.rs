@@ -64,17 +64,10 @@ pub fn advice(allies: &str, enemies: &str, role: &str) -> Vec<String> {
         })
     };
     let mut tips = vec![];
-    for (i, (threat, examples, picks, item, _)) in RULES.iter().enumerate() {
+    for (i, (threat, examples, picks, _item, _)) in RULES.iter().enumerate() {
         if has(enemies, examples) {
-            let buy = match (role, i) {
-                ("Support", 0) => "Crimson Guard on a durable ally",
-                ("Support", 2) => "Glimmer Cape to protect your damage dealer",
-                ("Support", 5) => "Eul's Scepter to interrupt escapes",
-                ("Support", 7) => "Force Staff to kite",
-                ("Core", 1) => "Eye of Skadi",
-                ("Core", 4) => "Black King Bar",
-                _ => item,
-            };
+            let (core, supp, _) = crate::draft::DATA.items[i];
+            let buy = name(if role == "Support" { supp } else { core });
             tips.push(format!("{threat} · {buy}. Draft options: {picks}."));
         }
     }
@@ -153,8 +146,40 @@ pub struct Route {
     pub eta: Option<i64>,
     pub why: String,
 }
+pub fn utility<'a>(v: &'a V, team: &str) -> Vec<&'a str> {
+    let mut team_items = vec![];
+
+    {
+        for slots in v["items"][team]
+            .as_object()
+            .into_iter()
+            .flat_map(|m| m.values())
+        {
+            for x in slots.as_object().into_iter().flat_map(|m| m.values()) {
+                if let Some(k) = x["name"].as_str().and_then(|x| x.strip_prefix("item_"))
+                    && matches!(
+                        k,
+                        "pipe"
+                            | "crimson_guard"
+                            | "spirit_vessel"
+                            | "mekansm"
+                            | "guardian_greaves"
+                            | "vlads"
+                    )
+                {
+                    team_items.push(k)
+                }
+            }
+        }
+    }
+    team_items
+}
 pub fn routes(v: &V, plan: &crate::panels::Plan, role: &str, a: &str, e: &str) -> Vec<Route> {
     let bag = owned(v);
+    let team_items = crate::live::team(&v["player"]["team_name"])
+        .or_else(|| crate::live::team(&v["player"]["team"]))
+        .map(|side| utility(v, if side { "team2" } else { "team3" }))
+        .unwrap_or_default();
     let gold = v["player"]["gold"].as_i64().unwrap_or(0);
     let gpm = v["player"]["gpm"].as_i64().unwrap_or(0);
     let t = v["map"]["clock_time"].as_i64().unwrap_or(0);
@@ -186,15 +211,9 @@ pub fn routes(v: &V, plan: &crate::panels::Plan, role: &str, a: &str, e: &str) -
             .any(|n| r.1.split(", ").any(|x| x.eq_ignore_ascii_case(n.trim())))
         {
             reasons.push(r.0);
-            let k = match (i, support) {
-                (4, false) => "black_king_bar",
-                (1, false) => "skadi",
-                (0, true) => "crimson_guard",
-                (5, true) => "cyclone",
-                (2 | 7, true) => "force_staff",
-                _ => key(r.3).unwrap_or("force_staff"),
-            };
-            if i == 3 || i == 4 || i == 6 || support {
+            let (core, supp, protect) = crate::draft::DATA.items[i];
+            let k = if support { supp } else { core };
+            if protect || support {
                 defense.push(k)
             } else {
                 offense.push(k)
@@ -221,6 +240,24 @@ pub fn routes(v: &V, plan: &crate::panels::Plan, role: &str, a: &str, e: &str) -
         defense.extend(["black_king_bar", "sphere", "heart"]);
         offense.extend(["blink", "orchid", "sheepstick"])
     }
+    let deaths = v["player"]["deaths"].as_i64().unwrap_or_default();
+    let behind = t >= 600 && gpm > 0 && gpm < if support { 260 } else { 400 };
+    let trouble = deaths >= 3 || v["hero"]["alive"] == false || v["hero"]["stunned"] == true;
+    if trouble || behind {
+        defense.insert(
+            0,
+            if support {
+                "glimmer_cape"
+            } else {
+                "black_king_bar"
+            },
+        );
+        reasons.push(if behind {
+            "low GPM"
+        } else {
+            "death or control pressure"
+        });
+    }
     let why = reasons.join(", ");
     let mut result = vec![];
     for (title, pool, reason) in [
@@ -238,7 +275,8 @@ pub fn routes(v: &V, plan: &crate::panels::Plan, role: &str, a: &str, e: &str) -
     ] {
         let mut items = Vec::new();
         for k in pool {
-            if bag.contains(&k)
+            if team_items.contains(&k)
+                || bag.contains(&k)
                 || items.contains(&k)
                 || CATALOG[k].is_null()
                 || (k.ends_with("boots") || k == "power_treads")
@@ -277,6 +315,48 @@ pub fn routes(v: &V, plan: &crate::panels::Plan, role: &str, a: &str, e: &str) -
             });
         }
     }
+    if trouble || behind {
+        result.sort_by_key(|r| r.title != "Survive");
+        if behind && let Some(first) = result.first() {
+            let cheaper = ["glimmer_cape", "force_staff", "ghost", "cloak"]
+                .into_iter()
+                .filter(|k| !bag.contains(k))
+                .map(|k| {
+                    (
+                        k,
+                        (CATALOG[k][1].as_i64().unwrap_or_default()
+                            - credit(k, &mut bag.clone())
+                            - gold)
+                            .max(0),
+                    )
+                })
+                .find(|(k, gap)| *gap < first.gap && CATALOG[*k][1].is_number());
+            if let Some((k, gap)) = cheaper {
+                result.insert(
+                    1,
+                    Route {
+                        title: "Budget".into(),
+                        items: vec![name(k).into()],
+                        gap,
+                        eta: Some((gap * 60 + gpm - 1) / gpm),
+                        why: "Lower gold gap if the first defensive timing is too far away".into(),
+                    },
+                );
+            }
+        }
+    }
+    if !team_items.is_empty() {
+        for r in &mut result {
+            r.why += &format!(
+                " · skipped team utility: {}",
+                team_items
+                    .iter()
+                    .map(|k| name(k))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            )
+        }
+    }
     result
 }
 #[test]
@@ -298,5 +378,16 @@ fn adapts_to_owned_components() {
         !routes(&v, &plan, "Core", "Sniper", "Zeus")[1]
             .items
             .contains(&"Black King Bar".into())
+    );
+}
+#[test]
+fn team_utility_uses_only_selected_side() {
+    let v = serde_json::json!({"player":{"team":2},"items":{"team2":{"player0":{"slot0":{"name":"item_pipe"}}},"team3":{"player1":{"slot1":{"name":"item_crimson_guard"}}}}});
+    assert_eq!(utility(&v, "team2"), vec!["pipe"]);
+    let paths = routes(&v, &Default::default(), "Support", "", "Zeus");
+    assert!(
+        paths
+            .iter()
+            .all(|r| !r.items.contains(&"Pipe of Insight".into()))
     );
 }

@@ -1,61 +1,31 @@
-pub const RULES: [(&str, &str, &str, &str, &str); 8] = [
-    (
-        "Illusions",
-        "Phantom Lancer, Naga Siren, Terrorblade",
-        "Earthshaker / Axe",
-        "Mjollnir",
-        "Cast Static Charge on the frontliner before the swarm commits. Avoid single-target bursts until the real hero is identified.",
-    ),
-    (
-        "Healing",
-        "Huskar, Alchemist, Morphling",
-        "Ancient Apparition / Axe",
-        "Spirit Vessel",
-        "Apply on the focus target after a dispel. A ranged core can consider Eye of Skadi instead.",
-    ),
-    (
-        "Evasion",
-        "Phantom Assassin, Windranger",
-        "Lina / Lion",
-        "Monkey King Bar",
-        "Buy on a right-click core when misses cost kills. Early magic damage can delay this purchase.",
-    ),
-    (
-        "Invisibility",
-        "Riki, Bounty Hunter, Clinkz",
-        "Slardar / Zeus",
-        "Dust of Appearance",
-        "Carry detection before leaving lane. Place sentries around objectives and fight inside their coverage.",
-    ),
-    (
-        "Magic burst",
-        "Lina, Zeus, Leshrac",
-        "Anti-Mage / Pugna",
-        "Pipe of Insight",
-        "Coordinate one team barrier before the first volley. Consider BKB on a core that needs uninterrupted attacks.",
-    ),
-    (
-        "Mobile cores",
-        "Storm Spirit, Puck, Ember Spirit",
-        "Disruptor / Silencer",
-        "Orchid Malevolence",
-        "Aim for a timing before defensive dispels. Chain silence with allied control instead of stacking both.",
-    ),
-    (
-        "Physical dive",
-        "Ursa, Sven, Lifestealer",
-        "Winter Wyvern / Vengeful Spirit",
-        "Force Staff",
-        "Keep distance from the first jump and push an ally to safety. Ghost Scepter can protect a support.",
-    ),
-    (
-        "Passives",
-        "Bristleback, Spectre, Timbersaw",
-        "Viper / Hoodwink",
-        "Silver Edge",
-        "Check whether the relevant passive can be broken. Coordinate damage during the break window.",
-    ),
-];
+use std::{collections::BTreeMap, sync::LazyLock};
+type Interaction = (&'static str, &'static str, &'static str);
+#[derive(Deserialize)]
+pub struct Rules {
+    pub patch: &'static str,
+    #[serde(borrow)]
+    pub rules: [(
+        &'static str,
+        &'static str,
+        &'static str,
+        &'static str,
+        &'static str,
+    ); 8],
+    pub items: [(&'static str, &'static str, bool); 8],
+    matchups: Vec<Interaction>,
+    combos: Vec<Interaction>,
+    traits: BTreeMap<&'static str, &'static str>,
+}
+pub static DATA: LazyLock<Rules> =
+    LazyLock::new(|| serde_json::from_str(include_str!("../../data/rules.json")).unwrap());
+pub static RULES: LazyLock<Threats> = LazyLock::new(|| DATA.rules);
+type Threats = [(
+    &'static str,
+    &'static str,
+    &'static str,
+    &'static str,
+    &'static str,
+); 8];
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -100,6 +70,16 @@ pub const POSITIONS: [(Position, &str, &str); 5] = [
 
 #[derive(Default, Serialize, Deserialize)]
 pub struct Pools {
+    #[serde(default)]
+    pub comfort: BTreeMap<String, String>,
+    #[serde(skip)]
+    pub compare: [String; 2],
+    #[serde(skip)]
+    pub stats: MatchupStats,
+    #[serde(skip)]
+    pub note: String,
+    #[serde(skip)]
+    pub history: BTreeMap<String, (i64, i64, i64)>,
     pub position: Position,
     pub heroes: [BTreeSet<String>; 5],
     #[serde(skip)]
@@ -138,83 +118,9 @@ fn contains(list: &str, name: &str) -> bool {
 }
 
 // Targets, answers, and the mechanism behind the matchup.
-const MATCHUPS: &[(&str, &str, &str)] = &[
-    (
-        "Sniper|Drow Ranger|Arc Warden|Tinker|Zeus|Skywrath Mage|Shadow Fiend|Lina|Nature's Prophet|Clinkz",
-        "Spectre|Storm Spirit|Spirit Breaker|Clockwerk|Primal Beast|Night Stalker|Phantom Assassin|Centaur Warrunner|Tusk|Queen of Pain|Riki|Puck|Faceless Void",
-        "Gap close",
-    ),
-    (
-        "Medusa|Wraith King|Storm Spirit|Morphling",
-        "Anti-Mage|Phantom Lancer|Nyx Assassin",
-        "Mana burn",
-    ),
-    (
-        "Phantom Lancer|Naga Siren|Chaos Knight|Meepo|Broodmother|Terrorblade|Chen|Lycan|Beastmaster|Visage|Enigma",
-        "Sven|Sand King|Leshrac|Ember Spirit|Jakiro|Winter Wyvern|Medusa|Underlord|Axe|Earthshaker|Kunkka|Luna|Crystal Maiden|Tidehunter|Gyrocopter",
-        "Group damage",
-    ),
-    (
-        "Anti-Mage|Queen of Pain|Weaver|Morphling|Slark|Faceless Void|Ember Spirit|Storm Spirit|Puck|Void Spirit|Juggernaut|Pangolier|Riki|Timbersaw",
-        "Lion|Shadow Shaman|Legion Commander|Doom|Bane|Faceless Void|Axe|Beastmaster|Puck|Night Stalker",
-        "Lockdown",
-    ),
-    (
-        "Axe|Centaur Warrunner|Pudge|Underlord|Bristleback|Timbersaw|Dragon Knight|Primal Beast|Huskar|Spectre|Medusa|Lifestealer|Wraith King",
-        "Ursa|Slark|Necrophos|Timbersaw|Undying|Lifestealer|Outworld Devourer",
-        "Anti-tank",
-    ),
-    (
-        "Faceless Void|Legion Commander|Axe|Batrider|Troll Warlord|Phantom Assassin|Sven|Ursa|Slardar",
-        "Oracle|Dazzle|Shadow Demon|Winter Wyvern|Vengeful Spirit|Abaddon|Pugna",
-        "Ally save",
-    ),
-    (
-        "Enigma|Witch Doctor|Crystal Maiden|Bane|Pudge|Warlock|Sand King",
-        "Silencer|Clockwerk|Spirit Breaker|Rubick|Vengeful Spirit|Doom|Spectre",
-        "Spell disruption",
-    ),
-    (
-        "Dazzle|Oracle|Necrophos|Io|Chen|Enchantress|Abaddon|Alchemist|Huskar|Morphling|Timbersaw|Omniknight|Largo|Undying",
-        "Ancient Apparition",
-        "Healing denial",
-    ),
-    (
-        "Sven|Troll Warlord|Ursa|Lifestealer|Monkey King|Slark|Razor|Juggernaut",
-        "Razor|Viper|Venomancer|Shadow Demon|Pugna|Lich|Drow Ranger",
-        "Kiting",
-    ),
-];
-const COMBOS: &[(&str, &str, &str)] = &[
-    (
-        "Faceless Void|Mars|Enigma|Magnus|Dark Seer|Axe|Tidehunter",
-        "Snapfire|Invoker|Phoenix|Jakiro|Witch Doctor|Crystal Maiden|Lich|Gyrocopter|Zeus|Earthshaker",
-        "Area combo",
-    ),
-    (
-        "Tiny|Sven|Ursa|Slardar|Phantom Assassin|Troll Warlord|Juggernaut|Lifestealer|Monkey King",
-        "Magnus|Io|Ogre Magi|Vengeful Spirit|Marci",
-        "Attack buffs",
-    ),
-    (
-        "Mirana|Lina|Leshrac|Kunkka|Hoodwink",
-        "Bane|Shadow Demon|Naga Siren|Shadow Shaman|Lion|Centaur Warrunner",
-        "Stun setup",
-    ),
-    (
-        "Dazzle|Oracle|Io|Abaddon|Winter Wyvern",
-        "Huskar|Slark|Ursa|Troll Warlord|Bristleback|Leshrac",
-        "Sustain",
-    ),
-    (
-        "Lifestealer",
-        "Storm Spirit|Spirit Breaker|Puck|Slardar|Spectre",
-        "Infest delivery",
-    ),
-];
 
 fn counter(target: &str, answer: &str) -> Option<&'static str> {
-    MATCHUPS
+    DATA.matchups
         .iter()
         .find(|(t, a, _)| contains(t, target) && contains(a, answer))
         .map(|r| r.2)
@@ -262,7 +168,7 @@ pub fn rank(
             }
         }
         for ally in allies {
-            if let Some((_, _, why)) = COMBOS.iter().find(|(a, b, _)| {
+            if let Some((_, _, why)) = DATA.combos.iter().find(|(a, b, _)| {
                 contains(a, ally) && contains(b, name) || contains(b, ally) && contains(a, name)
             }) {
                 score += 2;
@@ -331,13 +237,163 @@ fn draft_names_match_catalog() {
         .into_iter()
         .map(|(_, n)| n)
         .collect();
-    for list in POSITIONS
-        .iter()
-        .map(|r| r.2)
-        .chain(MATCHUPS.iter().chain(COMBOS).flat_map(|r| [r.0, r.1]))
-    {
+    for list in POSITIONS.iter().map(|r| r.2).chain(
+        DATA.matchups
+            .iter()
+            .chain(&DATA.combos)
+            .flat_map(|r| [r.0, r.1]),
+    ) {
         for name in list.split('|') {
             assert!(names.contains(name), "{name}");
+        }
+    }
+}
+
+fn count(team: &[String], tag: &str) -> usize {
+    team.iter()
+        .filter(|n| contains(DATA.traits[tag], n))
+        .count()
+}
+pub fn gaps(team: &[String]) -> Vec<&'static str> {
+    let mut missing: Vec<_> = [
+        "initiation",
+        "frontline",
+        "lockdown",
+        "saves",
+        "wave clear",
+        "tower damage",
+    ]
+    .into_iter()
+    .filter(|k| count(team, k) == 0)
+    .collect();
+    for (a, b) in [
+        ("physical", "magical"),
+        ("magical", "physical"),
+        ("late", "early"),
+    ] {
+        if count(team, a) >= 2 && count(team, b) == 0 {
+            missing.push(b)
+        }
+    }
+    missing
+}
+pub fn enrich(picks: &mut [Pick], pools: &Pools, a: &[String], e: &[String]) {
+    let missing = gaps(a);
+    let lane = match pools.position as usize {
+        0 | 4 => [2, 3],
+        1 => [1, 1],
+        _ => [0, 4],
+    };
+    for p in picks.iter_mut() {
+        let n = p.name;
+        let mut add = |score: i32, label: String| {
+            p.score += score;
+            p.reasons.push(format!("{score:+} {label}"));
+        };
+        if !a.is_empty() {
+            for k in missing
+                .iter()
+                .filter(|k| contains(DATA.traits[*k], n))
+                .take(2)
+            {
+                add(1, k.to_string())
+            }
+            if count(a, "late") >= 1 && contains(DATA.traits["late"], n) {
+                add(-2, "competes for farm".into())
+            }
+        }
+        if let Some(tag) = pools.comfort.get(n) {
+            add(
+                match tag.as_str() {
+                    "Comfort" => 2,
+                    "Experimental" => -1,
+                    _ => 0,
+                },
+                tag.clone(),
+            )
+        }
+        if let Some(&(games, w, total)) = pools.history.get(n) {
+            add(
+                i32::from(games >= 5)
+                    + if total >= 10 {
+                        (2 * w - total).signum() as i32
+                    } else {
+                        0
+                    },
+                format!("{games} games · {w}/{total} known wins"),
+            )
+        }
+        let mut covered = 0;
+        for enemy in e {
+            let delta =
+                i32::from(counter(enemy, n).is_some()) - i32::from(counter(n, enemy).is_some());
+            let mut known = counter(enemy, n).is_some() || counter(n, enemy).is_some();
+            if delta != 0 && lane.iter().any(|&i| contains(POSITIONS[i].2, enemy)) {
+                add(delta, format!("possible lane vs {enemy}"))
+            }
+            if let Some(&(wins, games)) = pools.stats.get(&(n.into(), enemy.to_lowercase()))
+                && games >= 100
+            {
+                known = true;
+                let rate = wins * 100 / games;
+                add(
+                    if rate >= 53 {
+                        1
+                    } else if rate <= 47 {
+                        -1
+                    } else {
+                        0
+                    },
+                    format!("{rate}% vs {enemy} · {games} games"),
+                )
+            }
+            covered += usize::from(known);
+        }
+        p.reasons.push(format!(
+            "Coverage {covered}/{}{}",
+            e.len(),
+            if covered == 0 { " · unknown" } else { "" }
+        ));
+    }
+    picks.sort_by_key(|p| std::cmp::Reverse(p.score))
+}
+pub type MatchupStats = BTreeMap<(String, String), (i64, i64)>;
+pub fn matchups(enemies: Vec<String>) -> Result<MatchupStats, String> {
+    let roster = crate::builds::roster();
+    let mut out = BTreeMap::new();
+    for enemy in enemies.iter().take(5) {
+        if let Some((id, _)) = roster.iter().find(|(_, n)| n.eq_ignore_ascii_case(enemy)) {
+            let rows = crate::providers::get(&format!(
+                "https://api.opendota.com/api/heroes/{id}/matchups"
+            ))?;
+            for row in rows.as_array().ok_or("Unexpected matchup data")? {
+                if let Some((_, hero)) = roster.iter().find(|(i, _)| row["hero_id"] == *i)
+                    && let (Some(g), Some(w)) = (row["games_played"].as_i64(), row["wins"].as_i64())
+                    && (0..=g).contains(&w)
+                {
+                    out.insert((hero.to_string(), enemy.to_lowercase()), (g - w, g));
+                }
+            }
+        }
+    }
+    Ok(out)
+}
+
+#[test]
+fn personal_and_statistical_evidence() {
+    let mut p = Pools::default();
+    p.comfort.insert("Sven".into(), "Comfort".into());
+    p.stats
+        .insert(("Sven".into(), "phantom lancer".into()), (60, 100));
+    let e = ["Phantom Lancer".into()];
+    let mut picks = rank(&p, &[], &e, &BTreeSet::new());
+    enrich(&mut picks, &p, &[], &e);
+    let s = picks.iter().find(|x| x.name == "Sven").unwrap();
+    assert!(s.score >= 6);
+    assert!(s.reasons.join(" ").contains("Coverage 1/1"));
+    for (core, supp, _) in DATA.items {
+        for k in [core, supp] {
+            assert!(crate::builds::CATALOG[k][1].is_number(), "{k}")
         }
     }
 }

@@ -15,7 +15,7 @@ pub struct Live {
     missing: Option<i64>,
     pub match_id: String,
 }
-fn team(v: &V) -> Option<bool> {
+pub fn team(v: &V) -> Option<bool> {
     match v.as_str().unwrap_or("").to_ascii_lowercase().as_str() {
         "radiant" | "team2" | "goodguys" | "2" => Some(true),
         "dire" | "team3" | "badguys" | "3" => Some(false),
@@ -170,7 +170,7 @@ pub fn snapshot(v: &V) -> V {
     for (group, fields) in [
         (
             "map",
-            "clock_time game_state radiant_score dire_score paused daytime",
+            "clock_time game_state win_team radiant_score dire_score paused daytime",
         ),
         (
             "hero",

@@ -106,6 +106,7 @@ fn capture(
     let mut p = crate::background_command("whisper-cli")
         .arg("-m")
         .arg(model)
+        .args(["-l", if settings.persian { "auto" } else { "en" }])
         .args(["-nt", "-np", "-f", "-"])
         .stdin(Stdio::piped())
         .stderr(Stdio::piped())

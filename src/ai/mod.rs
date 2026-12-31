@@ -2,6 +2,7 @@ use serde_json::{Value as V, json};
 
 pub enum Msg {
     State(V),
+    Matchups(Result<crate::draft::MatchupStats, String>),
     Talk(bool),
     Build(u64, Result<Vec<String>, String>),
     Key(u32),
@@ -83,7 +84,17 @@ fn ask(
     if model.trim().is_empty() {
         return Err("Choose a model in Settings".into());
     }
-    let body = json!({"stream":true,"model":model,"messages":[{"role":"system","content":"Coach Dota 2 in 60 words. Give a choice, timing and tradeoff. Tailor advice to current_enemy_heroes, including heroes no longer visible. Roster membership does not establish location or visibility. Use previous drafts only as historical context. Never infer current picks or match outcomes from history. Never assume hidden information or invent patch changes."},{"role":"user","content":format!("{context}\n{q}")}]});
+    let instruction = format!(
+        "Tone: {}. Target {} words. {} Use recent_turns to resolve follow-ups.",
+        settings.personality,
+        settings.words,
+        if settings.persian {
+            "Answer in Persian with English hero and item names."
+        } else {
+            "Answer in English."
+        }
+    );
+    let body = json!({"stream":true,"model":model,"messages":[{"role":"system","content":format!("{instruction} Coach Dota 2. Give a choice, timing and tradeoff. Tailor advice to current_enemy_heroes, including heroes no longer visible. Roster membership does not establish location or visibility. Use previous drafts only as historical context. Never infer current picks or match outcomes from history. Never assume hidden information or invent patch changes.")},{"role":"user","content":format!("{context}\n{q}")}]});
     let url = reqwest::Url::parse(&base).map_err(|_| "Invalid provider URL")?;
     let local = matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "[::1]"));
     let client = if local {

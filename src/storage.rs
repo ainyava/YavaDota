@@ -34,7 +34,8 @@ pub fn open() -> rusqlite::Result<Connection> {
     Ok(db)
 }
 fn schema(db: &Connection) -> rusqlite::Result<()> {
-    db.execute_batch("CREATE TABLE IF NOT EXISTS drafts(game TEXT PRIMARY KEY,lineup TEXT);CREATE TABLE IF NOT EXISTS samples(game TEXT, hero TEXT,role TEXT,minute INTEGER,lh INTEGER,gpm INTEGER,xpm INTEGER,deaths INTEGER,score INTEGER,PRIMARY KEY(game,hero,minute));")
+    db.execute_batch("CREATE TABLE IF NOT EXISTS drafts(game TEXT PRIMARY KEY,lineup TEXT);CREATE TABLE IF NOT EXISTS samples(game TEXT, hero TEXT,role TEXT,minute INTEGER,lh INTEGER,gpm INTEGER,xpm INTEGER,deaths INTEGER,score INTEGER,PRIMARY KEY(game,hero,minute));")?;
+    crate::mastery::schema(db)
 }
 pub fn checkpoint(
     db: &Connection,
@@ -210,4 +211,38 @@ fn coach_draft_history() {
     );
     assert_eq!(history[1]["enemies"][0], "Hero 5");
     assert_eq!(history[4]["enemies"][0], "Hero 2");
+}
+
+#[test]
+fn report_uses_known_outcomes_and_role_baselines() {
+    let db = Connection::open_in_memory().unwrap();
+    schema(&db).unwrap();
+    for (game, lh) in [("a", 45), ("b", 60)] {
+        checkpoint(
+            &db,
+            game,
+            "Axe",
+            "Core",
+            10,
+            &Stats {
+                lh,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+    }
+    assert!(!crate::mastery::outcome(&db, "a", &V::Null).unwrap());
+    assert!(
+        crate::mastery::outcome(
+            &db,
+            "b",
+            &serde_json::json!({"map":{"win_team":"dire"},"player":{"team_name":"dire"}})
+        )
+        .unwrap()
+    );
+    let mut pools = crate::draft::Pools::default();
+    crate::mastery::history(&db, &mut pools).unwrap();
+    assert_eq!(pools.history["Axe"], (2, 1, 1));
+    let report = crate::mastery::summary(&db, "Axe", "Core", "b").unwrap();
+    assert!(report.contains("LH 60  (+15.0)"));
 }

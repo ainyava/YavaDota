@@ -12,6 +12,10 @@ App captures use simulated GSI events and real OpenDota responses.
 
 **Upgrading?** Replace the old GSI file with the new version and restart Dota. It requests events, buildings, couriers, objectives and other sections described by the [community GSI schema](https://github.com/antonpup/Dota2GSI/blob/master/Dota2GSI/GameState.cs). Dota controls which fields are available. Some sections are only requested for future use.
 
+## First launch
+
+Settings opens the setup checklist. Choose a detected Dota installation to copy the GSI file, add the Steam launch option below, and confirm fresh updates in a match. Yava backs up a differing file to `.cfg.bak` and stops if that backup already exists. The five-second microphone check stays local. The coach check sends a short test prompt to your configured endpoint. Finish setup to save preferences. Reopen **Setup & diagnostics** for missing feed sections, update age, estimated provider delay when timestamped, and voice and API timings.
+
 ## 🎮 Start
 
 ### Windows x64 from WSL
@@ -84,7 +88,7 @@ A mode switch cannot unlock missing fields. Player and Practice reject nested ob
 
 ## 🧭 Make a decision
 
-- **Draft** — Select position 1–5 and open **Edit my pool** to search and toggle any heroes. Each position has its own pool, saved automatically in `pools.json` beside settings. This selection is independent of the Core/Support build setting. **My pool** ranks your available choices. **Role picks** shows up to three positive matches from the built-in role list. Both use observed picks and comma-separated full hero names, excluding known picks and reported bans. Each favorable enemy matchup adds 3 points, each unfavorable one subtracts 3, and an allied combo adds 2. Equal scores sort alphabetically. These local rules have limited matchup coverage and can age with patches. Scores are not win probabilities. The manual threat guide remains available below the rankings.
+- **Draft** — Select position 1–5 and open **Edit my pool** to search and toggle any heroes. Each position has its own pool, saved automatically in `pools.json` beside settings. This selection is independent of the Core/Support build setting. **My pool** ranks your available choices. **Role picks** shows up to three positive matches from the built-in role list. Both use observed picks and comma-separated full hero names, excluding known picks and reported bans. Base scoring gives ±3 per counter and +2 per allied combo. Possible lane opponents add ±1 based on common positions. Partial hero tags highlight missing capabilities, damage balance and timing risks. Coverage counts enemies with a rule or qualifying statistical sample. Zero coverage means unknown. **Compare picks & set familiarity** lets you review two available candidates and tag Comfort (+2), Learning (0) or Experimental (−1). Five recorded games add one point and ten known results allow a ±1 win-rate adjustment. **Fetch OpenDota matchups** sends up to five enemy hero IDs and uses historical samples of at least 100 games. These mixed-patch rates can move scores by one point. Open Meta to check the current patch against the bundled rule target. Edit `data/rules.json` and rebuild to change counters, combos, traits and role item responses. The patch field identifies the intended version of the entire rule set, not a verification of balance. These local rules have limited matchup coverage and can age with patches. Scores are not win probabilities. The manual threat guide remains available below the rankings.
 - **Items** — Follow your GSI hero or type a name and pick from the list. Detecting your hero or selecting a build requests [purchase counts by phase](https://api.opendota.com/api/heroes/2/itemPopularity) from OpenDota for the selected hero. These are independent rankings, so avoid treating them as a purchase sequence. Choose Core or Support, then add comma-separated full hero names to supplement recognized markers. Try Sniper as an ally and Riki as an enemy. Local rules cover a subset of matchups. The HUD pins a manually selected threat and item.
 - **Meta** — Opening this tab fetches [OpenDota heroStats](https://api.opendota.com/api/heroStats) and [Valve's patch list](https://www.dota2.com/datafeed/patchnoteslist). Filter by hero or role. Heroes with at least 10,000 pub picks are sorted by wins divided by picks. Bars span 40–60%. The sample can include earlier patches.
 - **Coach** — Use Next item, Rotation or Teamfight, review the context and send. Enable Auto-coach for periodic suggestions. F8 shows the latest answer for 30 seconds in the compact HUD.
@@ -98,6 +102,12 @@ A mode switch cannot unlock missing fields. Player and Practice reject nested ob
 
 **Personal progression** uses local SQLite (progress.sqlite beside settings). Once per minute, Yava stores performance samples. Each game's best sampled score earns one XP per last hit and ten per kill or assist. Every 500 XP gives one local level. Core and support use different 10-minute challenges. This progression is independent of Valve rewards.
 
+### Adaptive recommendations and reports
+
+Items explains the first route and can prioritize survival after deaths or disables. Low GPM after ten minutes can surface a cheaper alternative. Team utility checks depend on available inventories. Observer mode flags overlapping utility by team. The HUD adapts to draft, death, fights and farm. Minimal mode emphasizes the next purchase and rune timing. Settings can silence routine reminders at the start of each match.
+
+Review shows each hero’s latest available sample by role, same-minute comparisons, recent 10-minute last hits, death patterns, item timings, observed winning item pairs and a next-game goal. The report updates during play and persists after the match. Observations start when tracking begins. First observed inventory changes costing at least 1,500 gold are timing estimates. Ready items near death do not establish that an activation was possible. Only known outcomes count toward win rates. Comparisons are descriptive and small samples can mislead.
+
 ### ⏱️ How reminders work
 
 The HUD follows the GSI game clock. Default assumptions are river runes every two minutes (water before 6:00), bounty runes every three and stacking near :53 from minute one. These are standard-mode estimates. Turn off individual reminders for other modes.
@@ -110,7 +120,7 @@ Map risk requires identifiable hero markers, teams and positions from GSI. Two d
 
 <img src="docs/settings.png" alt="Model, microphone, speech and HUD preferences" width="48%">
 
-Open **Settings** and choose a preset or enter a custom base URL, then enter the model ID and optional key. Changing the endpoint clears the key. Settings apply immediately. **Save settings** stores preferences in `%APPDATA%/yava-dota/settings.json` or `~/.config/yava-dota/settings.json` on Linux. The current API key is saved in plaintext, including a key supplied through `YAVA_KEY`. Keep this file private. Clear the key and save again to remove it. Auto-coach is session-only. Avoid secrets in the base URL.
+Open **Settings** and choose a preset or enter a custom base URL, then enter the model ID and optional key. Changing the endpoint clears the key. Settings apply immediately. **Save settings** stores preferences in `%APPDATA%/yava-dota/settings.json` or `~/.config/yava-dota/settings.json` on Linux. New settings files omit keys. Saving a typed key uses Windows Credential Manager or Linux Secret Service (install `libsecret-tools` and run an unlocked keyring). Credentials are scoped to the endpoint. Use **Forget key for this endpoint** to remove one. `YAVA_KEY` stays in memory. An older plaintext key migrates on launch if the vault works. If migration fails, the old file remains until you save. Saving without a working vault keeps the key only for this session. Auto-coach is session-only. Avoid secrets in the base URL.
 
 Alternatively set these in the shell that launches Yava. Use your server's model ID and API base including any version prefix.
 
@@ -121,7 +131,7 @@ export YAVA_MODEL=your-model-id
 cargo run --release
 ```
 
-Use HTTPS for remote providers. **Send** posts the question and previewed context to Chat Completions. This includes available clock, score, hero condition, economy, KDA, abilities, inventory, observed and entered lineups, selected role, loaded builds and estimated Roshan window. Coach context also includes the five most recently saved nonempty drafts from other matches, newest first. Each side combines observed and manually entered picks. These historical lineups are included in manual, voice and automatic requests to your configured provider. Historical match IDs, Steam IDs and raw GSI payloads are excluded. Prior chat is not included.
+Use HTTPS for remote providers. **Send** posts the question and previewed context to Chat Completions. This includes available clock, score, hero condition, economy, KDA, abilities, inventory, observed and entered lineups, selected role, loaded builds and estimated Roshan window. Coach context also includes the five most recently saved nonempty drafts from other matches, newest first. Each side combines observed and manually entered picks. These historical lineups are included in manual, voice and automatic requests to your configured provider. Historical match IDs, Steam IDs and raw GSI payloads are excluded. The last four successful exchanges are included for follow-ups. Clear conversation in Coach to remove them. A match reset or endpoint change clears this history.
 
 **Auto-coach** sends a separate short prompt with this context during active play, starting immediately and then every 120 game seconds. Level changes, major inventory changes, deaths, farming pace and Roshan preparation can trigger earlier prompts, with a 30-game-second minimum between automatic requests. The context includes recent events, death review, purchase observations, skill and farming advice and personal benchmarks. Provider fees may apply. Hiding the overlay pauses new automatic requests. In-flight requests can still complete. A detected match reset or provider error disables automatic requests. Verify model advice against in-game tooltips.
 
@@ -158,13 +168,22 @@ To check Linux input, run `ffmpeg -hide_banner -sources pulse`. Choose a microph
 ffmpeg -hide_banner -f pulse -i default -t 5 -af volumedetect -f null -
 ```
 
-Enable **F7 hold-to-talk** under Settings. While enabled, Yava keeps the microphone open and discards idle audio. Hold F7 anywhere while Yava is visible to record. On release or after 20 seconds, Yava automatically sends the final transcript with match context and displays the coach’s reply. F7 is observed globally and may also activate an existing game binding.
+Enable **F7 hold-to-talk** under Settings. While enabled, Yava keeps the microphone open and discards idle audio. Hold F7 anywhere while Yava is visible to record. Starting a recording interrupts speech. On release or after 20 seconds, Yava handles recognized commands locally and sends other final transcripts with match context to the coach. Local phrases include “show draft”, “hide overlay”, “how much gold until Blink”, “when is the next rune”, “mark Roshan dead”, “read my last death”, “repeat that” and “stop talking”. Misrecognized commands can reach the provider. Settings controls tone and reply length. Fight prompts request shorter replies and death prompts allow more detail. Persian replies use system fonts and optional `espeak-ng` on PATH for speech. For Persian input use multilingual Whisper. Local command phrases are English. F7 is observed globally and may also activate an existing game binding.
 
 Alternatively choose **Record 5s**, review the transcript, then **Send**. Enable **Speak answer** for local playback. Audio stays local. A remote coach receives submitted text and context.
 
 ## ⚠️ Fair play
 
 Independent project with no Valve endorsement or guarantee of account safety. Read [Valve's anti-cheat statement](https://www.dota2.com/newsentry/3677788723152833273) and check competition rules before use. Yava uses GSI HTTP messages, manual choices and public stats. It does not inspect game memory, inject code, automate inputs or profile opponents. Keep it to practice or offline review if unsure.
+
+## Portable voice packages
+
+After the release builds above, run these from the repository root with the downloaded model files in the indicated asset directory. Each build directory can also supply platform dependencies. Windows needs `ffmpeg.exe` and both ONNX DLLs. Linux needs `libonnxruntime.so` and system FFmpeg with ffplay. The script validates each archive under `target/` and includes only named assets, documentation and the executable. Check third-party licenses before redistribution.
+
+```sh
+python3 scripts/bundle.py linux ~/.config/yava-dota
+python3 scripts/bundle.py windows ~/.config/yava-dota
+```
 
 ## 🧪 Development
 

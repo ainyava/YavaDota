@@ -1,6 +1,7 @@
 pub mod icons;
 pub mod overlay;
 pub mod panels;
+pub mod persian;
 pub mod review;
 
 use crate::{C, eg};

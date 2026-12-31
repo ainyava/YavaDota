@@ -41,6 +41,7 @@ pub const VOICES: &[&str] = &[
 
 #[derive(Default)]
 pub struct Runtime {
+    persian: Option<std::process::Child>,
     pub(super) input: Option<super::input::Input>,
     pub models: Vec<String>,
     pub devices: Vec<String>,
@@ -54,7 +55,25 @@ pub struct Runtime {
 }
 
 impl Runtime {
+    pub fn say(&mut self, cfg: &Settings, text: &str) {
+        if cfg.persian && text.chars().any(|c| ('\u{600}'..='\u{6ff}').contains(&c)) {
+            self.silence();
+            match crate::background_command("espeak-ng")
+                .args(["-v", "fa", "--", text])
+                .spawn()
+            {
+                Ok(child) => self.persian = Some(child),
+                Err(e) => self.status = format!("eSpeak NG: {e}"),
+            }
+        } else {
+            self.speak(&cfg.voice, text)
+        }
+    }
     pub fn silence(&mut self) {
+        if let Some(mut child) = self.persian.take() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
         if let Some(worker) = &mut self.worker {
             worker.clear();
         }

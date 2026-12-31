@@ -14,6 +14,15 @@ impl App {
                         }
                     }
                 }
+                Msg::Matchups(result) => {
+                    self.pools.note = match result {
+                        Ok(data) => {
+                            self.pools.stats.extend(data);
+                            "Loaded · historical, mixed patches".into()
+                        }
+                        Err(e) => e,
+                    }
+                }
                 Msg::State(v) => {
                     if gsi::spectator(&v) != (self.mode_kind == Mode::Spectator) {
                         continue;
@@ -69,6 +78,12 @@ impl App {
                         }
                         self.analysis
                             .observe(&v, &mut self.game, &self.settings, db);
+                        if std::mem::take(&mut self.analysis.refresh_history)
+                            && let Some(db) = db
+                            && let Err(e) = mastery::history(db, &mut self.pools)
+                        {
+                            self.err = e.to_string()
+                        }
                     }
                     if self.plan.follow {
                         let n = builds::hero(v["hero"]["name"].as_str().unwrap_or(""));
@@ -135,14 +150,25 @@ impl App {
                     }
                 }
                 Msg::Sentence(epoch, text) => {
-                    if epoch == self.epoch && self.settings.speak {
-                        self.audio.speak(&self.settings.voice, &text);
+                    if epoch == self.epoch && self.settings.speak && !self.settings.persian {
+                        self.audio.say(&self.settings, &text);
                     }
                 }
                 Msg::Answer(epoch, a) => {
-                    self.busy = false;
                     if epoch != self.epoch {
                         continue;
+                    }
+                    self.busy = false;
+                    self.chat.latency = self.chat.started.take().map(|t| t.elapsed());
+                    if let Ok(reply) = &a {
+                        self.chat.last = reply.clone();
+                        self.chat
+                            .turns
+                            .push_front((std::mem::take(&mut self.chat.pending), reply.clone()));
+                        self.chat.turns.truncate(4);
+                        if self.settings.speak && self.settings.persian {
+                            self.audio.say(&self.settings, reply)
+                        }
                     }
 
                     if a.is_err() {
@@ -154,7 +180,14 @@ impl App {
                 Msg::Talk(down) => {
                     if !down {
                         self.stop = None;
-                    } else if self.settings.ptt && !self.busy && self.mode != Overlay::Hidden {
+                    } else if self.settings.ptt
+                        && !self.chat.recording
+                        && self.mode != Overlay::Hidden
+                    {
+                        self.audio.silence();
+                        self.epoch += 1;
+                        self.chat.recording = true;
+                        self.chat.started = Some(Instant::now());
                         self.busy = true;
                         self.send_voice = true;
                         self.stop = self.audio.start(
@@ -166,11 +199,12 @@ impl App {
                     }
                 }
                 Msg::Speech(epoch, r) => {
-                    self.stop = None;
                     if epoch != self.epoch {
-                        self.busy = false;
                         continue;
                     }
+                    self.stop = None;
+                    self.chat.recording = false;
+                    self.voice_duration = self.chat.started.take().map(|t| t.elapsed());
                     let send = std::mem::take(&mut self.send_voice);
 
                     self.busy = false;
@@ -178,25 +212,32 @@ impl App {
                         Ok(t) => {
                             self.q = t;
                             if send && self.mode != Overlay::Hidden && !self.q.trim().is_empty() {
-                                let (cfg, q, ctx) = (
-                                    self.settings.clone(),
+                                if let Some(answer) = self.command(c) {
+                                    self.a = answer;
+                                    continue;
+                                }
+                                let (q, ctx) = (
                                     self.q.clone(),
                                     self.context(
                                         self.last.is_some_and(|t| t.elapsed().as_secs() < 15),
                                     ),
                                 );
                                 self.busy = true;
-                                ai::start(self.tx.clone(), epoch, ctx, q, cfg);
+                                self.ask(ctx, q);
                                 "Thinking…".into()
                             } else {
-                                self.tab = 3;
+                                if self.tab != 5 {
+                                    self.tab = 3;
+                                }
                                 self.answer_time = Some(Instant::now());
                                 format!("{} · {} to review", self.q, self.settings.hotkeys.0[1])
                             }
                         }
                         Err(e) => {
                             self.answer_time = Some(Instant::now());
-                            self.tab = 3;
+                            if self.tab != 5 {
+                                self.tab = 3;
+                            }
                             e
                         }
                     }
@@ -226,8 +267,7 @@ impl App {
                     .unwrap_or("Give one actionable next move")
             );
             self.busy = true;
-            let (cfg, context, epoch) = (self.settings.clone(), self.context(true), self.epoch);
-            ai::start(self.tx.clone(), epoch, context, prompt, cfg);
+            self.ask(self.context(true), prompt);
         }
         if self.tab == 2 && self.patch.is_empty() {
             self.refresh()
