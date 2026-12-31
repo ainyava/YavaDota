@@ -1,3 +1,5 @@
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 mod ai;
 mod app;
 mod engine;
@@ -61,6 +63,7 @@ struct App {
     next_tip: i64,
     answer_time: Option<Instant>,
     settings: Settings,
+    audio: voice::Runtime,
     key_updates: Sender<hotkeys::Bindings>,
     game: live::Live,
     plan: panels::Plan,
@@ -105,7 +108,10 @@ impl App {
                     None
                 }
             });
-        let settings = Settings::load();
+        let mut settings = Settings::load();
+        let mut audio = voice::Runtime::default();
+        audio.refresh();
+        audio.sync(&mut settings);
         let bindings = settings.hotkeys;
         let (key_updates, updates) = channel();
         let s = tx.clone();
@@ -162,6 +168,7 @@ impl App {
             next_tip: 0,
             answer_time: None,
             settings,
+            audio,
             key_updates,
             game: live::Live::default(),
             plan: panels::Plan {
@@ -202,6 +209,7 @@ impl eframe::App for App {
     }
     fn update(&mut self, c: &eg::Context, _: &mut eframe::Frame) {
         c.request_repaint_after(Duration::from_millis(80));
+        self.audio.sync(&mut self.settings);
         self.process(c);
         self.draw_notifications(c);
         if self.mode == Overlay::Hidden {
@@ -344,4 +352,18 @@ fn overlay_shortcuts() {
     }
     assert_eq!(Hidden.toggle(false), Menu);
     assert_eq!(Hidden.toggle(true), Menu);
+}
+
+fn background_command(program: &str) -> std::process::Command {
+    let command = std::process::Command::new(program);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        let mut command = command;
+        command.creation_flags(CREATE_NO_WINDOW);
+        command
+    }
+    #[cfg(not(windows))]
+    command
 }

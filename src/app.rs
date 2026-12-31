@@ -127,6 +127,11 @@ impl App {
                     if epoch != self.epoch {
                         continue;
                     }
+                    if self.settings.speak
+                        && let Ok(text) = &a
+                    {
+                        self.audio.speak(&self.settings.voice, text);
+                    }
                     if a.is_err() {
                         self.settings.auto = false
                     }

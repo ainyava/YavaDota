@@ -1,8 +1,5 @@
 use serde_json::{Value as V, json};
-use std::{
-    io::Write,
-    process::{Command, Stdio},
-};
+
 pub enum Msg {
     State(V),
     Talk(bool),
@@ -63,19 +60,6 @@ pub fn ask(context: String, q: String, settings: super::Settings) -> Result<Stri
         .as_str()
         .ok_or_else(|| format!("API error {}", v["error"]["message"]))?
         .to_owned();
-    if settings.speak
-        && Command::new("espeak-ng")
-            .args(["-v", &settings.voice, "--stdin"])
-            .stdin(Stdio::piped())
-            .spawn()
-            .and_then(|mut p| {
-                p.stdin.take().unwrap().write_all(a.as_bytes())?;
-                p.wait()
-            })
-            .is_err()
-    {
-        return Ok(format!("{a}\nSpeech unavailable"));
-    }
     Ok(a)
 }
 

@@ -196,7 +196,7 @@ impl App {
                             self.last = None;
                         }
                         let bindings = self.settings.hotkeys;
-                        self.settings.ui(u, &mut self.saved);
+                        self.settings.ui(u, &mut self.saved, &mut self.audio);
                         if bindings != self.settings.hotkeys {
                             if self.key_updates.send(self.settings.hotkeys).is_err() {
                                 self.err = "Hotkey listener unavailable".into();

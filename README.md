@@ -26,7 +26,7 @@ cargo build --locked --release --target x86_64-pc-windows-gnu
 explorer.exe "$(wslpath -w target/x86_64-pc-windows-gnu/release)"
 ```
 
-Copy yava-dota.exe to Windows and run it there with Dota in borderless windowed mode. Use the Windows Steam installation for the GSI file. Set coach variables in Windows before launching. Optional voice needs Windows builds of FFmpeg, whisper-cli and espeak-ng. Run `ffmpeg -list_devices true -f dshow -i dummy` in PowerShell and set `$env:YAVA_MIC` to the exact audio device name without the audio= prefix. Use a Windows path for YAVA_WHISPER.
+Copy yava-dota.exe to Windows and run it there with Dota in borderless windowed mode. Use the Windows Steam installation for the GSI file. Set coach variables in Windows before launching. For voice input install FFmpeg with DirectShow on PATH. Extract both TinyASR files described below into `%APPDATA%\yava-dota`. For spoken replies, keep the Kokoro files and ONNX Runtime DLLs beside the executable. Select **Settings → Microphone** to choose a DirectShow input. The `default` option uses the first enumerated device, which can differ from the Windows default. Click **Refresh devices & models** after plugging in a headset. For a custom model set `$env:YAVA_ASR` to its Windows path.
 
 Yava uses an always-on-top desktop window. True exclusive fullscreen bypasses that window. On Windows, Dota’s fullscreen setting may still work when [Fullscreen Optimizations](https://devblogs.microsoft.com/directx/demystifying-full-screen-optimizations/) keeps desktop composition available. If Yava disappears when Dota has focus, use borderless windowed mode.
 
@@ -127,12 +127,35 @@ Use HTTPS for remote providers. **Send** posts the question and previewed contex
 
 ## 🎙️ Local voice
 
-Install FFmpeg with PulseAudio input, eSpeak NG and [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Put the built whisper-cli on PATH and download the tiny English model using the project's model script.
+Yava includes [Telegram TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) for offline speech recognition. On Debian or Ubuntu with PulseAudio or PipeWire's Pulse server, install FFmpeg and download the English/Russian/Ukrainian model and speech detector once.
 
 ```sh
-sudo apt install ffmpeg espeak-ng
-export YAVA_WHISPER=/absolute/path/to/ggml-tiny.en.bin
+sudo apt install ffmpeg curl gzip
+dir="${XDG_CONFIG_HOME:-$HOME/.config}/yava-dota"
+mkdir -p "$dir"
+base=https://raw.githubusercontent.com/dkaraush/tinyasr/fd0f28d69037f8910ae432377334c790bdc21016/models
+for file in en-ru-uk.tzf silero_vad.onnx; do
+    curl -fL "$base/$file.gz" -o "$dir/$file.gz" && gzip -df "$dir/$file.gz"
+done
 cargo run --release
+```
+
+Select the extracted `.tzf` in Settings or set `YAVA_ASR` to its full path. Keep `silero_vad.onnx` beside it. Existing Whisper paths still work with [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and `whisper-cli` on PATH. Try `ggml-small.en.bin` for English if Whisper Tiny misses words. `YAVA_ASR` overrides `YAVA_WHISPER`. TinyASR loads in the background on startup and when you switch models. **Refresh devices & models** reloads a replaced file. The Whisper CLI still starts for each recording. The speech model dropdown lists files in the Yava configuration folder. Use **Custom model path or microphone → Apply** for another location.
+
+### Local spoken replies
+
+Yava runs Kokoro-82M directly in a Rust worker using ONNX Runtime and loqui-g2p. The portable Windows voice bundle contains the following files. For manual builds, place them beside the executable or in the Yava configuration directory.
+
+- Download `kokoro-v1.0.int8.onnx` and `voices-v1.0.bin` from the [Kokoro v1.0 model release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0). Existing copies work unchanged.
+- Windows x64 uses `onnxruntime.dll` and `onnxruntime_providers_shared.dll` from the lib folder in [ONNX Runtime 1.22.0](https://github.com/microsoft/onnxruntime/releases/download/v1.22.0/onnxruntime-win-x64-1.22.0.zip). Playback uses Windows audio directly.
+- Linux x64 uses [ONNX Runtime 1.22.0](https://github.com/microsoft/onnxruntime/releases/download/v1.22.0/onnxruntime-linux-x64-1.22.0.tgz). Copy the actual `lib/libonnxruntime.so.1.22.0` file as `libonnxruntime.so` and install FFmpeg with `ffplay` for playback.
+
+Enable **Speak replies locally**, choose an English voice and click **Test voice**. Save settings to preload Kokoro at launch. Changing the voice reuses the loaded model. Disabling speech releases it. Replies appear while speech is generated locally.
+
+To check Linux input, run `ffmpeg -hide_banner -sources pulse`. Choose a microphone source name in Settings, avoiding monitor sources. With remote desktop, enable microphone forwarding in the client. Speak during this five-second test. A flat or silent level indicates an input problem before transcription.
+
+```sh
+ffmpeg -hide_banner -f pulse -i default -t 5 -af volumedetect -f null -
 ```
 
 Enable **F7 hold-to-talk** under Settings. Hold F7 anywhere while Yava is visible, then release to transcribe (20-second cap). The default puts the transcript in Coach for review. Opt into sending it automatically with match context if desired. F7 is observed globally and may also activate an existing game binding.

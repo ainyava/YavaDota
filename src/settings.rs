@@ -5,6 +5,11 @@ use std::{env, fs, path::PathBuf};
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
+    #[serde(skip)]
+    pub cache: crate::voice::Cache,
+    #[cfg(windows)]
+    #[serde(skip)]
+    pub default_input: Option<String>,
     pub hotkeys: crate::hotkeys::Bindings,
     pub menu_opacity: u8,
     pub hud_opacity: u8,
@@ -17,7 +22,8 @@ pub struct Settings {
     pub model: String,
     #[serde(skip)]
     pub key: String,
-    pub whisper: String,
+    #[serde(rename = "whisper")]
+    pub speech_model: String,
     pub mic: String,
     pub voice: String,
     pub speak: bool,
@@ -33,6 +39,9 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             hotkeys: Default::default(),
+            cache: Default::default(),
+            #[cfg(windows)]
+            default_input: None,
             menu_opacity: 82,
             hud_opacity: 55,
             auto: false,
@@ -42,8 +51,8 @@ impl Default for Settings {
             base: "http://127.0.0.1:8080/v1".into(),
             model: String::new(),
             key: String::new(),
-            whisper: String::new(),
-            voice: "en".into(),
+            speech_model: path().with_file_name("en-ru-uk.tzf").display().to_string(),
+            voice: "af_heart".into(),
             mic: "default".into(),
             speak: false,
             runes: true,
@@ -69,6 +78,9 @@ impl Settings {
             .ok()
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or_default();
+        if !crate::voice::VOICES.contains(&s.voice.as_str()) {
+            s.voice = "af_heart".into();
+        }
         if !s.hotkeys.valid() {
             s.hotkeys = Default::default();
         }
@@ -76,18 +88,23 @@ impl Settings {
             ("YAVA_BASE", &mut s.base),
             ("YAVA_MODEL", &mut s.model),
             ("YAVA_MIC", &mut s.mic),
-            ("YAVA_WHISPER", &mut s.whisper),
         ] {
             if let Ok(value) = env::var(k) {
                 *v = value
             }
+        }
+        if s.speech_model.trim().is_empty() {
+            s.speech_model = Self::default().speech_model;
+        }
+        if let Ok(model) = env::var("YAVA_ASR").or_else(|_| env::var("YAVA_WHISPER")) {
+            s.speech_model = model;
         }
         if env::var("YAVA_BASE").is_ok() {
             s.key = env::var("YAVA_KEY").unwrap_or_default()
         }
         s
     }
-    pub fn ui(&mut self, u: &mut eg::Ui, msg: &mut String) {
+    pub fn ui(&mut self, u: &mut eg::Ui, msg: &mut String, audio: &mut crate::voice::Runtime) {
         u.colored_label(super::M, "BACKGROUND OPACITY");
         u.add(
             eg::Slider::new(&mut self.menu_opacity, 30..=100)
@@ -103,20 +120,31 @@ impl Settings {
         self.hotkeys.ui(u);
         u.separator();
         u.colored_label(super::M, "OPENAI COMPATIBLE");
-        u.horizontal(|u| {
-            for (label, url) in [
+        eg::Grid::new("config").max_col_width(295.).show(u, |u| {
+            u.label("Provider");
+            let presets = [
                 ("Local", "http://127.0.0.1:8080/v1"),
                 ("Ollama", "http://127.0.0.1:11434/v1"),
                 ("OpenAI", "https://api.openai.com/v1"),
-            ] {
-                if u.button(label).clicked() {
-                    self.base = url.into();
-                    self.auto = false;
-                    self.key.clear()
-                }
-            }
-        });
-        eg::Grid::new("config").max_col_width(295.).show(u, |u| {
+            ];
+            let label = presets
+                .iter()
+                .find(|(_, url)| *url == self.base)
+                .map_or("Custom", |p| p.0);
+            eg::ComboBox::from_id_salt("provider")
+                .selected_text(label)
+                .width(260.)
+                .show_ui(u, |u| {
+                    for (name, url) in presets {
+                        if u.selectable_value(&mut self.base, url.into(), name)
+                            .changed()
+                        {
+                            self.auto = false;
+                            self.key.clear();
+                        }
+                    }
+                });
+            u.end_row();
             u.label("Base URL");
             if u.text_edit_singleline(&mut self.base).changed() {
                 self.auto = false;
@@ -129,16 +157,88 @@ impl Settings {
             u.label("Key · session only");
             u.add(eg::TextEdit::singleline(&mut self.key).password(true));
             u.end_row();
-            for (label, v) in [
-                ("Whisper model file", &mut self.whisper),
-                ("Microphone", &mut self.mic),
-                ("eSpeak voice", &mut self.voice),
-            ] {
-                u.label(label);
-                u.text_edit_singleline(v);
-                u.end_row()
+        });
+        u.separator();
+        u.horizontal(|u| {
+            u.colored_label(super::M, "LOCAL VOICE");
+            if u.button("Refresh devices & models").clicked() {
+                audio.refresh();
+                audio.reload();
             }
         });
+        eg::Grid::new("voice").max_col_width(295.).show(u, |u| {
+            u.label("Microphone");
+            eg::ComboBox::from_id_salt("mic")
+                .selected_text(&self.mic)
+                .width(260.)
+                .truncate()
+                .show_ui(u, |u| {
+                    u.selectable_value(&mut self.mic, "default".into(), "default");
+                    for mic in &audio.devices {
+                        u.selectable_value(&mut self.mic, mic.clone(), mic);
+                    }
+                });
+            u.end_row();
+            u.label("Speech model");
+            let filename = |p: &String| {
+                std::path::Path::new(p)
+                    .file_name()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+                    .into_owned()
+            };
+            eg::ComboBox::from_id_salt("asr")
+                .selected_text(filename(&self.speech_model))
+                .width(260.)
+                .truncate()
+                .show_ui(u, |u| {
+                    for model in &audio.models {
+                        u.selectable_value(&mut self.speech_model, model.clone(), filename(model));
+                    }
+                    if audio.models.is_empty() {
+                        u.label("No models found. Use a custom path below.");
+                    }
+                });
+            u.end_row();
+            u.label("Kokoro-82M voice");
+            eg::ComboBox::from_id_salt("voice_name")
+                .selected_text(&self.voice)
+                .width(260.)
+                .show_ui(u, |u| {
+                    for &v in crate::voice::VOICES {
+                        u.selectable_value(&mut self.voice, v.into(), v);
+                    }
+                });
+            u.end_row();
+        });
+        u.collapsing("Custom model path or microphone", |u| {
+            u.label("TinyASR .tzf or Whisper .bin");
+            u.horizontal(|u| {
+                u.text_edit_singleline(&mut audio.custom);
+                if u.button("Apply").clicked() {
+                    self.speech_model = audio.custom.trim().into();
+                    audio.reload();
+                }
+            });
+            u.label("Input device name");
+            u.text_edit_singleline(&mut self.mic);
+        });
+        if !audio.device_status.is_empty() {
+            u.label(&audio.device_status);
+        }
+        if self.speech_model.ends_with(".tzf") {
+            u.label(match self.cache.get() {
+                Some(Ok(_)) => "TinyASR ready",
+                Some(Err(e)) => e,
+                None => "Loading TinyASR…",
+            });
+        }
+        if !audio.status.is_empty() {
+            u.label(&audio.status);
+        }
+        if self.speak && u.button("Test voice").clicked() {
+            audio.speak(&self.voice, "Your coach is ready.");
+        }
         u.checkbox(
             &mut self.ptt,
             format!("Enable {} hold-to-talk (20s max)", self.hotkeys.0[0]),
