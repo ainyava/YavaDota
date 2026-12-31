@@ -1,10 +1,10 @@
-# ◈ Yava Dota
+# <img src="docs/logo.png" width="56" align="absmiddle" alt=""> Yava Dota
 
 A Rust companion for Dota 2 on Windows and Linux/X11. Rank picks against live lineups, compare counters and collapse the menu into a translucent, click-through reminder while playing.
 
 <img src="docs/draft.png" alt="Draft counters with simulated Axe telemetry" width="46%"> <img src="docs/meta.png" alt="Rolling pub win rates from OpenDota" width="46%">
 
-<img src="docs/items.png" alt="Axe item rankings and team suggestions" width="46%"> <img src="docs/live.png" alt="Live timing reminders and farm route" width="46%">
+<img src="docs/items.png" alt="Axe build options and OpenDota item purchases by phase" width="46%"> <img src="docs/live.png" alt="Live timing reminders and farm route" width="46%">
 
 <img src="docs/review.png" alt="Sample death review" width="46%">
 
@@ -131,7 +131,7 @@ Map risk requires identifiable hero markers, teams and positions from GSI. Two d
 
 ## 🤖 Configure an OpenAI-compatible coach
 
-<img src="docs/settings.png" alt="Model, microphone, speech and HUD preferences" width="48%">
+<img src="docs/settings.png" alt="Setup diagnostics, game modes and overlay opacity" width="48%">
 
 Open **Settings** and choose a preset or enter a custom base URL, then enter the model ID and optional key. Changing the endpoint clears the key. Settings apply immediately. **Save settings** stores preferences in `%APPDATA%/yava-dota/settings.json` or `~/.config/yava-dota/settings.json` on Linux. New settings files omit keys. Saving a typed key uses Windows Credential Manager or Linux Secret Service (install `libsecret-tools` and run an unlocked keyring). Credentials are scoped to the endpoint. Use **Forget key for this endpoint** to remove one. `YAVA_KEY` stays in memory. An older plaintext key migrates on launch if the vault works. If migration fails, the old file remains until you save. Saving without a working vault keeps the key only for this session. Auto-coach is session-only. Avoid secrets in the base URL.
 
@@ -213,4 +213,4 @@ The entry point starts the workers. `app.rs` processes messages. The `engine` mo
 
 Bundled metadata comes from OpenDota [heroStats](https://api.opendota.com/api/heroStats), [items](https://api.opendota.com/api/constants/items), [hero abilities](https://api.opendota.com/api/constants/hero_abilities) and [talents](https://api.opendota.com/api/constants/abilities). These are snapshots and can fall behind game updates.
 
-Run `cargo test` and `cargo clippy --all-targets -- -D warnings`. To regenerate the app captures from the repository root, launch with `YAVA_SCREENSHOT=draft` or `YAVA_SCREENSHOT=meta`. Meta capture requires network access.
+Run `cargo test` and `cargo clippy --all-targets -- -D warnings`. To regenerate the app captures from the repository root, run `YAVA_SCREENSHOT=draft cargo run --locked`. Replace `draft` with `meta`, `items`, `live`, `review` or `settings` for the other tabs. Send simulated GSI events during the two-second capture window to populate match details. Meta requires network access.
