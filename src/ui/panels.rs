@@ -1,3 +1,4 @@
+use super::hero_picker;
 use crate::*;
 use serde_json::json;
 #[derive(Default)]
@@ -27,6 +28,17 @@ impl App {
             lineup(&self.plan.enemies, &self.game.enemies).join(", "),
         )
     }
+    fn lineup_fields(&mut self, u: &mut eg::Ui) {
+        u.colored_label(M, "LINEUPS");
+        let names = hero_picker::roster();
+        for (label, value) in [
+            ("Allies", &mut self.plan.allies),
+            ("Enemies", &mut self.plan.enemies),
+        ] {
+            u.label(label);
+            hero_picker::field(u, label, value, false, &names);
+        }
+    }
     pub fn build_panel(&mut self, u: &mut eg::Ui) {
         u.horizontal(|u| {
             u.colored_label(M, "HERO BUILD");
@@ -34,30 +46,17 @@ impl App {
             u.selectable_value(&mut self.settings.role, "Core".into(), "Core");
             u.selectable_value(&mut self.settings.role, "Support".into(), "Support");
         });
+        if hero_picker::field(
+            u,
+            "build",
+            &mut self.plan.hero,
+            true,
+            &hero_picker::roster(),
+        ) {
+            self.plan.follow = false;
+        }
         u.horizontal(|u| {
-            if u.add(
-                eg::TextEdit::singleline(&mut self.plan.hero)
-                    .hint_text("Hero name")
-                    .desired_width(175.),
-            )
-            .changed()
-            {
-                self.plan.follow = false
-            }
             let list = builds::roster();
-            let query = self.plan.hero.to_lowercase();
-            eg::ComboBox::from_id_salt("heroes")
-                .selected_text("Pick hero")
-                .show_ui(u, |u| {
-                    for (_, n) in &list {
-                        if (self.plan.follow || n.to_lowercase().contains(&query))
-                            && u.selectable_label(false, *n).clicked()
-                        {
-                            self.plan.hero = n.to_string();
-                            self.plan.follow = false
-                        }
-                    }
-                });
             if let Some((id, _)) = list
                 .iter()
                 .find(|h| h.1.eq_ignore_ascii_case(self.plan.hero.trim()))
@@ -81,17 +80,7 @@ impl App {
             self.icons.item_line(u, line);
         }
         u.separator();
-        u.colored_label(M, "LINEUPS   /   ADD NAMES SEPARATED BY COMMAS");
-        eg::Grid::new("lineups").max_col_width(340.).show(u, |u| {
-            for (label, value) in [
-                ("Allies", &mut self.plan.allies),
-                ("Enemies", &mut self.plan.enemies),
-            ] {
-                u.label(label);
-                u.add(eg::TextEdit::singleline(value).desired_width(340.));
-                u.end_row()
-            }
-        });
+        self.lineup_fields(u);
         let (a, e) = self.teams();
         u.label(format!("Including GSI   •   Allies {a}   /   Enemies {e}"));
         let tips = builds::advice(&a, &e, &self.settings.role);
@@ -205,16 +194,7 @@ impl App {
         if self.tab == 1 {
             self.build_panel(u)
         } else {
-            u.label("Enter draft picks separated by commas");
-            for (n, v) in [
-                ("Allies", &mut self.plan.allies),
-                ("Enemies", &mut self.plan.enemies),
-            ] {
-                u.horizontal(|u| {
-                    u.label(n);
-                    u.text_edit_singleline(v);
-                });
-            }
+            self.lineup_fields(u);
             self.draft_panel(u);
             u.separator();
         }
@@ -402,29 +382,25 @@ impl App {
         eg::CollapsingHeader::new(format!("Edit my pool ({})", pool.len()))
             .id_salt("pool editor")
             .show(u, |u| {
-                u.add(eg::TextEdit::singleline(&mut pools.search).hint_text("Search all heroes"));
-                let query = pools.search.trim().to_lowercase();
-                eg::ScrollArea::vertical()
-                    .id_salt("pool list")
-                    .max_height(130.)
-                    .show(u, |u| {
-                        u.horizontal_wrapped(|u| {
-                            for (_, name) in builds::roster() {
-                                if !name.to_lowercase().contains(&query) {
-                                    continue;
-                                }
-                                let selected = pool.contains(name);
-                                if u.selectable_label(selected, name).clicked() {
-                                    if selected {
-                                        pool.remove(name);
-                                    } else {
-                                        pool.insert(name.into());
-                                    }
-                                    changed = true;
-                                }
-                            }
-                        });
-                    });
+                // Keep insertion order for Backspace while storing pools as sets.
+                let id = u.make_persistent_id(("pool order", pools.position as usize));
+                let mut order = u
+                    .data_mut(|d| d.get_temp::<Vec<String>>(id))
+                    .unwrap_or_default();
+                if order.len() != pool.len() || !order.iter().all(|n| pool.contains(n)) {
+                    order = pool.iter().cloned().collect();
+                }
+                if hero_picker::picker(
+                    u,
+                    ("pool", pools.position as usize),
+                    &mut order,
+                    false,
+                    &hero_picker::roster(),
+                ) {
+                    *pool = order.iter().cloned().collect();
+                    changed = true;
+                }
+                u.data_mut(|d| d.insert_temp(id, order));
             });
         if !pools.error.is_empty() {
             u.colored_label(GOLD, &pools.error);
@@ -476,17 +452,11 @@ impl App {
         u.collapsing("Compare picks & set familiarity", |u| {
             for (i, n) in pools.compare.iter_mut().enumerate() {
                 u.horizontal(|u| {
-                    eg::ComboBox::from_id_salt(("compare", i))
-                        .selected_text(if n.is_empty() {
-                            "Choose hero"
-                        } else {
-                            n.as_str()
-                        })
-                        .show_ui(u, |u| {
-                            for p in &picks {
-                                u.selectable_value(n, p.name.into(), p.name);
-                            }
-                        });
+                    let names: Vec<_> = picks.iter().map(|p| p.name).collect();
+                    u.vertical(|u| {
+                        u.set_width(245.);
+                        hero_picker::field(u, &format!("compare {i}"), n, true, &names);
+                    });
                     if !n.is_empty() {
                         let tag = pools.comfort.entry(n.clone()).or_default();
                         eg::ComboBox::from_id_salt(("comfort", i))

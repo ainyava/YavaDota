@@ -83,8 +83,6 @@ pub struct Pools {
     pub position: Position,
     pub heroes: [BTreeSet<String>; 5],
     #[serde(skip)]
-    pub search: String,
-    #[serde(skip)]
     pub error: String,
 }
 impl Pools {

@@ -1,3 +1,4 @@
+mod hero_picker;
 pub mod icons;
 pub mod overlay;
 pub mod panels;
